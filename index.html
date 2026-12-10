@@ -1,0 +1,2227 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>ALT Cranbourne · Staff App</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@600;700;800&family=Inter:wght@400;500;600;700&family=IBM+Plex+Mono:wght@500;600&display=swap" rel="stylesheet">
+<style>
+  /* ALT Cranbourne brand: blue, black and white with a blue gradient */
+  :root{
+    --charcoal:#060a17;
+    --panel:#0e1530;
+    --panel-2:#131c3d;
+    --track:#24305a;
+    --chalk:#f5f7ff;
+    --chalk-dim:#9aa6c8;
+    --signal:#4d86ff;
+    --signal-dim:#14275e;
+    --green:#4d86ff;
+    --green-dim:#14275e;
+    --steel:#3a4a80;
+    --grad:linear-gradient(135deg,#05070f 0%,#0b2a8a 55%,#1f6bff 100%);
+    --grad-soft:linear-gradient(135deg,#0b2a8a 0%,#1f6bff 100%);
+  }
+  *{box-sizing:border-box;}
+  html,body{margin:0;padding:0;}
+  body{
+    background:var(--charcoal);
+    color:var(--chalk);
+    font-family:'Inter',sans-serif;
+    min-height:100vh;
+    -webkit-font-smoothing:antialiased;
+  }
+  #app{min-height:100vh; display:flex; flex-direction:column;}
+
+
+  h1,h2,h3,.display{
+    font-family:'Montserrat',sans-serif; font-weight:800;
+    text-transform:uppercase;
+    letter-spacing:0.04em;
+    margin:0;
+  }
+  .mono{font-family:'IBM Plex Mono',monospace;}
+
+
+  button{
+    font-family:'Inter',sans-serif;
+    cursor:pointer;
+    border:none;
+  }
+  input,textarea,select{
+    font-family:'Inter',sans-serif;
+    background:var(--panel-2);
+    color:var(--chalk);
+    border:1px solid var(--track);
+    border-radius:6px;
+    padding:9px 11px;
+    font-size:14.5px;
+  }
+  input:focus,textarea:focus,select:focus{
+    outline:2px solid var(--steel);
+    outline-offset:1px;
+  }
+
+
+  /* ---------- LOGIN / SETUP ---------- */
+  .login-wrap{
+    flex:1; display:flex; align-items:center; justify-content:center;
+    padding:24px;
+  }
+  .login-card{
+    width:100%; max-width:460px;
+    background:var(--panel);
+    border:1px solid var(--track);
+    border-radius:14px;
+    padding:32px 28px;
+  }
+  .brand{
+    display:flex; align-items:center; gap:10px; margin-bottom:6px;
+  }
+  .brand .mark{flex-shrink:0; width:34px; height:auto; display:block;}
+  .brand h1{font-size:26px;}
+  .subline{color:var(--chalk-dim); font-size:13.5px; margin-bottom:26px;}
+  .eyebrow{color:var(--signal); font-size:11px; text-transform:uppercase; letter-spacing:.12em; font-weight:600; margin:0 0 14px;}
+  .topbar-sub{color:var(--chalk-dim); font-size:11px; text-transform:uppercase; letter-spacing:.1em; align-self:flex-end; margin-bottom:2px;}
+
+
+  .name-grid{display:flex; flex-wrap:wrap; gap:10px; margin-bottom:16px;}
+  .name-tag{
+    background:var(--panel-2);
+    border:1.5px solid var(--track);
+    border-radius:8px;
+    padding:12px 16px;
+    font-family:'Oswald',sans-serif;
+    text-transform:uppercase;
+    letter-spacing:0.02em;
+    font-size:15px;
+    color:var(--chalk);
+    transition:border-color .15s;
+  }
+  .name-tag:hover{border-color:var(--steel);}
+  .name-tag.selected{border-color:var(--signal); background:var(--signal-dim);}
+
+
+  .pin-row{display:flex; gap:10px; margin-top:14px;}
+  .pin-row input{flex:1; letter-spacing:6px; font-size:18px; text-align:center;}
+  .primary-btn{
+    background:var(--signal); color:#1C1C1E; font-weight:700;
+    padding:11px 18px; border-radius:8px; font-size:14.5px;
+  }
+  .primary-btn:hover{filter:brightness(1.08);}
+  .primary-btn:disabled{opacity:.4; cursor:not-allowed;}
+  .ghost-btn{
+    background:transparent; color:var(--chalk-dim);
+    border:1px solid var(--track); padding:10px 14px; border-radius:8px; font-size:13.5px;
+  }
+  .ghost-btn:hover{color:var(--chalk); border-color:var(--steel);}
+  .error-text{color:var(--signal); font-size:13px; margin-top:8px; min-height:16px;}
+  .pin-readout{
+    font-family:'IBM Plex Mono',monospace; font-size:28px; font-weight:600; letter-spacing:0.15em;
+    color:var(--signal); background:var(--panel-2); border:1px solid var(--track); border-radius:8px;
+    padding:10px 14px; text-align:center; margin-bottom:10px; user-select:all;
+  }
+
+
+  .setup-row{display:flex; gap:8px; margin-bottom:10px; align-items:center;}
+  .setup-row input[type=text]{flex:2;}
+  .setup-row input[type=password]{flex:1;}
+  .setup-list{margin:14px 0; display:flex; flex-direction:column; gap:6px;}
+  .setup-list-item{
+    display:flex; justify-content:space-between; align-items:center;
+    background:var(--panel-2); border-radius:6px; padding:8px 12px; font-size:13.5px;
+  }
+  .setup-list-item .role{color:var(--steel); font-size:11px; text-transform:uppercase; margin-left:6px;}
+  .link-btn{background:none; color:var(--chalk-dim); font-size:12.5px; text-decoration:underline; padding:2px;}
+  .link-btn:hover{color:var(--chalk);}
+
+
+  /* ---------- APP SHELL ---------- */
+  .topbar{
+    display:flex; align-items:center; justify-content:space-between;
+    padding:14px 22px; border-bottom:1px solid var(--track);
+    background:var(--panel); position:sticky; top:0; z-index:5;
+  }
+  .topbar .brand h1{font-size:19px;}
+  .topbar .brand .mark{width:28px;}
+  .user-chip{display:flex; align-items:center; gap:10px;}
+  .user-chip .who{font-size:13.5px; color:var(--chalk-dim);}
+  .user-chip .who b{color:var(--chalk);}
+
+
+  .tabs{
+    display:flex; gap:4px; padding:10px 22px 0; background:var(--panel);
+    border-bottom:1px solid var(--track); overflow-x:auto;
+  }
+  .preview-banner{
+    background:var(--signal-dim); color:var(--signal); font-size:12.5px;
+    padding:9px 22px; display:flex; align-items:center; justify-content:space-between; gap:10px; flex-wrap:wrap;
+  }
+  .preview-banner .link-btn{color:var(--signal); text-decoration:underline; font-size:12.5px;}
+  .tab{
+    padding:10px 16px; font-size:13.5px; font-weight:600; color:var(--chalk-dim);
+    background:transparent; border-radius:8px 8px 0 0; white-space:nowrap;
+  }
+  .tab.active{color:var(--chalk); background:var(--charcoal); border:1px solid var(--track); border-bottom:none;}
+
+
+  .content{flex:1; padding:22px; max-width:920px; width:100%; margin:0 auto;}
+
+
+  /* ---------- SCOREBOARD ---------- */
+  .scoreboard{
+    display:flex; gap:16px; background:var(--panel); border:1px solid var(--track);
+    border-radius:12px; padding:16px 18px; margin-bottom:20px; align-items:center;
+  }
+  .score-num{font-family:'Oswald',sans-serif; font-size:34px; color:var(--green); line-height:1;}
+  .score-label{color:var(--chalk-dim); font-size:12px; text-transform:uppercase; letter-spacing:.05em;}
+  .score-bar-wrap{flex:1;}
+  .score-bar-track{height:8px; background:var(--track); border-radius:4px; overflow:hidden; margin-top:6px;}
+  .score-bar-fill{height:100%; background:var(--green); transition:width .3s;}
+
+
+  /* ---------- SUBNAV / FILTERS ---------- */
+  .subrow{display:flex; justify-content:space-between; align-items:center; gap:10px; flex-wrap:wrap; margin-bottom:16px;}
+  .pill-group{display:flex; gap:6px; background:var(--panel-2); padding:4px; border-radius:8px;}
+  .pill{padding:7px 13px; font-size:13px; border-radius:6px; color:var(--chalk-dim); background:transparent;}
+  .pill.active{background:var(--panel); color:var(--chalk); font-weight:600;}
+
+
+  /* ---------- TASK LIST ---------- */
+  .task-row{
+    display:flex; align-items:flex-start; gap:12px;
+    background:var(--panel); border:1px solid var(--track); border-radius:10px;
+    padding:13px 14px; margin-bottom:8px;
+  }
+  .check{
+    width:24px; height:24px; border-radius:6px; border:2px solid var(--steel);
+    display:flex; align-items:center; justify-content:center; flex-shrink:0; margin-top:1px;
+    background:transparent; font-size:15px; color:transparent; font-weight:700;
+  }
+  .check.done{background:var(--green); border-color:var(--green); color:#123322;}
+  .check.locked{opacity:.55; cursor:default; border-color:var(--track);}
+  .check.locked.done{opacity:.75;}
+  .task-body{flex:1;}
+  .task-title{font-size:14.5px; font-weight:600;}
+  .task-title.done{text-decoration:line-through; color:var(--chalk-dim);}
+  .task-meta{display:flex; gap:8px; flex-wrap:wrap; margin-top:5px;}
+  .tag{font-size:11px; padding:3px 8px; border-radius:20px; background:var(--panel-2); color:var(--chalk-dim); text-transform:uppercase; letter-spacing:.03em;}
+  .tag.assign{color:var(--steel);}
+  .tag.done-by{color:var(--green);}
+  .task-del{background:none; color:var(--track); font-size:16px; padding:2px 6px;}
+  .task-del:hover{color:var(--signal);}
+  .empty-state{color:var(--chalk-dim); font-size:13.5px; padding:30px 10px; text-align:center; border:1px dashed var(--track); border-radius:10px;}
+
+
+  .add-card{background:var(--panel); border:1px solid var(--track); border-radius:10px; padding:16px; margin-bottom:18px;}
+  .add-card .field-row{display:flex; gap:10px; margin-bottom:10px; flex-wrap:wrap;}
+  .add-card .field-row > *{flex:1; min-width:140px;}
+  .checkbox-line{display:flex; align-items:center; gap:8px; font-size:13.5px; color:var(--chalk-dim);}
+  .assign-grid{display:grid; grid-template-columns:repeat(auto-fill, minmax(140px,1fr)); gap:8px;}
+  .assign-check{background:var(--panel-2); border:1px solid var(--track); border-radius:8px; padding:9px 12px;}
+  .checkbox-line input{width:auto; padding:0;}
+
+
+  /* ---------- MESSAGES ---------- */
+  .msg-feed{display:flex; flex-direction:column; gap:10px; margin-bottom:16px; max-height:56vh; overflow-y:auto; padding-right:4px;}
+  .msg{max-width:78%; padding:10px 13px; border-radius:10px; background:var(--panel); border:1px solid var(--track); align-self:flex-start;}
+  .msg.mine{align-self:flex-end; background:var(--green-dim); border-color:var(--green);}
+  .msg.system{align-self:center; background:transparent; border:1px dashed var(--track); color:var(--chalk-dim); font-size:12.5px; font-style:italic; max-width:90%;}
+  .msg .sender{font-size:11.5px; color:var(--steel); font-weight:600; margin-bottom:3px;}
+  .msg.mine .sender{color:var(--green);}
+  .msg .txt{font-size:14px; line-height:1.4;}
+  .msg .time{font-size:10.5px; color:var(--chalk-dim); margin-top:4px;}
+  .compose-row{display:flex; gap:8px;}
+  .compose-row input{flex:1;}
+
+
+  /* ---------- HOURS ---------- */
+  .week-nav{display:flex; align-items:center; gap:12px; margin-bottom:16px;}
+  .week-day-grid{display:grid; grid-template-columns:repeat(7,1fr); gap:6px; margin-bottom:6px;}
+  .week-day-btn{
+    display:flex; flex-direction:column; align-items:center; justify-content:center; gap:2px;
+    border-radius:8px; border:1px solid var(--track); padding:8px 2px; background:var(--panel-2);
+    color:var(--chalk); font-family:'IBM Plex Mono',monospace; cursor:pointer;
+  }
+  .week-day-btn:disabled{opacity:.35; cursor:default;}
+  .week-day-btn.active{background:var(--signal); border-color:var(--signal); color:#0B2226;}
+  .week-day-btn.active .wd-name{color:#0B2226; opacity:.75;}
+  .week-day-btn.is-today:not(.active){border-color:var(--signal);}
+  .wd-name{font-size:9px; text-transform:uppercase; color:var(--chalk-dim);}
+  .wd-num{font-size:13px; font-weight:600;}
+  .week-nav button{background:var(--panel-2); color:var(--chalk); padding:8px 12px; border-radius:6px; font-size:14px;}
+  .week-label{font-family:'Oswald',sans-serif; font-size:15px; letter-spacing:.02em;}
+  .day-grid{display:grid; grid-template-columns:repeat(7,1fr); gap:8px; margin-bottom:14px;}
+  .shift-list{display:flex; flex-direction:column; gap:8px; margin-bottom:14px;}
+  .shift-day-row{
+    display:flex; align-items:center; gap:14px; flex-wrap:wrap;
+    background:var(--panel); border:1px solid var(--track); border-radius:10px; padding:12px 14px;
+  }
+  .shift-day-label{width:38px; font-family:'Montserrat',sans-serif; font-weight:800; font-size:12px; text-transform:uppercase; flex-shrink:0;}
+  .shift-inputs{display:flex; flex-direction:column; gap:6px; flex:1; min-width:220px;}
+  .shift-pair{display:flex; align-items:center; gap:6px;}
+  .shift-pair-label{font-size:11px; color:var(--chalk-dim); width:48px; flex-shrink:0; text-transform:uppercase;}
+  .shift-pair input[type=time]{flex:1; min-width:0;}
+  .shift-dash{color:var(--chalk-dim);}
+  .shift-day-total{width:56px; text-align:right; color:var(--signal); font-size:13.5px; flex-shrink:0;}
+  .day-cell label{display:block; font-size:11px; color:var(--chalk-dim); text-transform:uppercase; margin-bottom:4px;}
+  .day-cell input{width:100%; text-align:center;}
+  .total-chip{display:inline-block; margin-top:4px; font-size:13px; color:var(--green);}
+  table.hours-table{width:100%; border-collapse:collapse; font-size:13px; margin-top:10px;}
+  table.hours-table th, table.hours-table td{padding:8px 10px; border-bottom:1px solid var(--track); text-align:left;}
+  table.hours-table th{color:var(--chalk-dim); font-weight:600; text-transform:uppercase; font-size:11px;}
+
+
+  /* ---------- STOCK ---------- */
+  .stock-row{
+    display:flex; align-items:center; justify-content:space-between; gap:10px;
+    background:var(--panel); border:1px solid var(--track); border-radius:10px;
+    padding:12px 14px; margin-bottom:8px; flex-wrap:wrap;
+  }
+  .stock-info{flex:1; min-width:180px;}
+  .stock-name{font-weight:600; font-size:14.5px;}
+  .stock-sub{font-size:12px; color:var(--chalk-dim); margin-top:2px;}
+  .status-badge{font-size:11px; padding:4px 10px; border-radius:20px; text-transform:uppercase; letter-spacing:.03em;}
+  .status-needed{background:var(--panel-2); color:var(--chalk-dim); border:1px solid var(--track);}
+  .status-ordered{background:var(--signal-dim); color:var(--signal);}
+  .status-received{background:var(--signal); color:#0B2226;}
+  .status-out{background:var(--signal-dim); color:var(--signal);}
+  .status-back{background:var(--panel-2); color:var(--chalk-dim); border:1px solid var(--track);}
+  .stock-actions{display:flex; gap:6px;}
+
+
+  h2.section-title{font-size:18px; margin-bottom:14px; color:var(--chalk);}
+  .section-title .count{color:var(--chalk-dim); font-weight:400; font-size:13px; text-transform:none; letter-spacing:0;}
+
+
+  /* ---------- AVAILABILITY ---------- */
+  .avail-legend{display:flex; gap:16px; align-items:center; flex-wrap:wrap; margin-bottom:12px; font-size:12.5px; color:var(--chalk-dim);}
+  .avail-legend-item{display:flex; align-items:center; gap:6px;}
+  .avail-dot{width:10px; height:10px; border-radius:3px; display:inline-block;}
+  .avail-grid{display:grid; grid-template-columns:repeat(7, 1fr); gap:6px; margin-bottom:6px;}
+  .avail-grid-compact{grid-template-columns:repeat(10, 1fr); gap:4px;}
+  .avail-cell{
+    display:flex; flex-direction:column; align-items:center; justify-content:center; gap:2px;
+    border-radius:8px; border:1px solid var(--track); padding:8px 2px; background:var(--panel-2);
+    color:var(--chalk); font-family:'IBM Plex Mono',monospace;
+  }
+  .avail-cell:disabled{cursor:default;}
+  .avail-cell[data-avail-day]{cursor:pointer;}
+  .avail-daynum{font-size:13px; font-weight:600;}
+  .avail-dow{font-size:9px; color:var(--chalk-dim); text-transform:uppercase;}
+  .avail-cell.avail-available{background:var(--signal); border-color:var(--signal); color:#0B2226;}
+  .avail-cell.avail-available .avail-dow{color:#0B2226; opacity:.7;}
+  .avail-cell.avail-limited{background:var(--panel-2); border-color:var(--signal); color:var(--signal);}
+  .avail-cell.avail-unavailable{background:var(--panel-2); border-color:var(--track); color:var(--chalk-dim); opacity:.6;}
+  .avail-dot.avail-available{background:var(--signal);}
+  .avail-dot.avail-limited{background:transparent; border:2px solid var(--signal);}
+  .avail-dot.avail-unavailable{background:var(--track);}
+  .avail-person-card{background:var(--panel); border:1px solid var(--track); border-radius:10px; padding:14px 16px; margin-bottom:10px;}
+  .avail-person-head{display:flex; align-items:center; justify-content:space-between; gap:10px; margin-bottom:10px; flex-wrap:wrap;}
+
+
+  /* ---------- HANDBOOK ---------- */
+  .handbook-intro{color:var(--chalk-dim); font-size:13.5px; margin-bottom:18px; max-width:640px;}
+  .doc-list{margin-bottom:20px;}
+  .doc-row{
+    display:flex; align-items:center; justify-content:space-between; gap:10px; flex-wrap:wrap;
+    background:var(--panel); border:1px solid var(--track); border-radius:10px;
+    padding:13px 16px; margin-bottom:8px;
+  }
+  .doc-name{font-weight:600; font-size:14.5px;}
+  .doc-sub{font-size:12px; color:var(--chalk-dim); margin-top:2px;}
+  .doc-actions{display:flex; gap:8px;}
+  details.hb-section{
+    background:var(--panel); border:1px solid var(--track); border-radius:10px;
+    padding:0; margin-bottom:8px; overflow:hidden;
+  }
+  details.hb-section summary{
+    padding:14px 16px; cursor:pointer; font-family:'Montserrat',sans-serif; font-weight:800;
+    font-size:13.5px; text-transform:uppercase; letter-spacing:.03em; color:var(--chalk);
+    list-style:none; display:flex; align-items:center; justify-content:space-between;
+  }
+  details.hb-section summary::-webkit-details-marker{display:none;}
+  details.hb-section summary::after{content:'+'; color:var(--signal); font-size:18px; font-family:'Inter',sans-serif;}
+  details.hb-section[open] summary::after{content:'−';}
+  details.hb-section summary:hover{color:var(--signal);}
+  .hb-body{padding:2px 18px 18px; font-size:13.5px; line-height:1.65; color:var(--chalk-dim);}
+  .hb-body h4{color:var(--chalk); font-family:'Inter',sans-serif; text-transform:none; letter-spacing:0; font-size:14px; font-weight:600; margin:14px 0 4px;}
+  .hb-body h4:first-child{margin-top:0;}
+  .hb-body ul{margin:4px 0 10px; padding-left:20px;}
+  .hb-body li{margin-bottom:4px;}
+  .hb-body p{margin:0 0 10px;}
+  .hb-body b{color:var(--chalk);}
+  .hb-note{color:var(--signal); font-size:12px; margin-top:10px;}
+
+
+  @media (max-width:600px){
+    .day-grid{grid-template-columns:repeat(4,1fr);}
+    .avail-grid{grid-template-columns:repeat(5,1fr);}
+    .avail-grid-compact{grid-template-columns:repeat(6,1fr);}
+    .content{padding:16px;}
+    .topbar{padding:12px 16px;}
+    .tabs{padding:8px 16px 0;}
+  }
+  .doc-list{margin-bottom:22px;}
+  .doc-head{font-family:'Montserrat',sans-serif; font-weight:800; font-size:13.5px; text-transform:uppercase; letter-spacing:.03em; color:var(--chalk); margin:0 0 10px;}
+  .doc-row{display:flex; align-items:center; justify-content:space-between; gap:12px; padding:12px 16px; border:1px solid var(--track); border-radius:10px; margin-bottom:8px;}
+  .doc-name{color:var(--chalk); font-size:14px;}
+  .code-table{border-collapse:collapse; width:100%; margin-bottom:6px;}
+  .code-table td{padding:7px 4px; border-bottom:1px solid var(--track); vertical-align:top;}
+  .code-table td:first-child{color:var(--chalk-dim); padding-right:16px;}
+  #syncStatus{display:none; position:fixed; right:16px; bottom:16px; z-index:50; padding:8px 14px; border-radius:999px; font-size:12.5px; background:#1c1c1c; color:var(--chalk); border:1px solid var(--track);}
+  #syncStatus.sync-error{background:#5a1d1d; border-color:#a33;}
+
+  /* ---------- ALT gradient theme ---------- */
+  body{background:radial-gradient(900px 500px at 0% -10%, rgba(31,107,255,.28) 0%, transparent 60%), radial-gradient(700px 500px at 100% 0%, rgba(11,42,138,.35) 0%, transparent 60%), #060a17; background-attachment:fixed;}
+  .topbar{background:var(--grad); border-bottom:0;}
+  .topbar .who, .topbar .topbar-sub{color:rgba(255,255,255,.8);}
+  .topbar .ghost-btn{color:#fff; border-color:rgba(255,255,255,.35);}
+  .tabs{background:rgba(9,14,34,.92); backdrop-filter:blur(6px); -webkit-backdrop-filter:blur(6px);}
+  .tab.active{background:var(--grad-soft); color:#fff; border:0;}
+  .primary-btn{background:var(--grad-soft); color:#fff;}
+  .pill.active{background:var(--grad-soft); color:#fff;}
+  .name-tag.selected{background:var(--grad-soft); border-color:transparent; color:#fff;}
+  .login-card{background:linear-gradient(180deg,#121b3f 0%,#0b1230 100%); box-shadow:0 20px 60px rgba(0,0,0,.45);}
+  .scoreboard{background:linear-gradient(135deg,rgba(31,107,255,.22) 0%,rgba(14,21,48,.95) 70%);}
+  .score-bar-fill{background:linear-gradient(90deg,#0b2a8a,#1f6bff,#7fa8ff);}
+  .check.done{background:var(--grad-soft); border-color:transparent; color:#fff;}
+  .alt-mark{flex-shrink:0; display:inline-flex; align-items:center; justify-content:center; width:38px; height:38px; border-radius:10px; background:#fff; color:#0b2a8a; font-family:'Montserrat',sans-serif; font-weight:800; font-size:12px; letter-spacing:.04em;}
+  .topbar .alt-mark{width:32px; height:32px; font-size:11px;}
+  .task-days{color:var(--chalk-dim);}
+  .day-pick{display:flex; flex-wrap:wrap; gap:6px; margin:4px 0 10px;}
+  .pin-row input{min-width:0;}
+  .hours-table{display:block; overflow-x:auto; max-width:100%;}
+  @media(max-width:640px){
+    .topbar{padding:12px 14px;}
+    .topbar .brand h1{font-size:15px;}
+    .topbar-sub{display:none;}
+    .user-chip{gap:8px;}
+    .user-chip .who{font-size:12px; line-height:1.25; max-width:120px;}
+    .tabs{padding:8px 12px 0;}
+    .content{padding:16px 14px;}
+  }
+  .day-pick label{display:inline-flex; align-items:center; gap:5px; background:var(--panel-2); border:1px solid var(--track); border-radius:8px; padding:7px 10px; font-size:13px; cursor:pointer;}
+</style>
+</head>
+<body>
+<div id="app"></div>
+
+
+<script>
+(function(){
+  const AC_MARK = '<span class="alt-mark">ALT</span>';
+  const KEYS = ['roster','tasks','completions','messages','hours','stock','masterPin','availability'];
+  let state = {
+    roster: [],
+    tasks: [],
+    completions: [],
+    messages: [],
+    hours: [],
+    stock: [],
+    towels: [],
+    availability: [],
+    masterPin: '1234',
+    currentUser: null,
+    loaded: false,
+    forceChangePin: false,
+    previewMode: false,
+    showSetupScreen: false,
+    setupAuthMode: false,
+    setupAuthSelected: null,
+    setupAuthPin: '',
+    setupAuthError: '',
+    showResetConfirm: false,
+    resetConfirmText: '',
+    newPin1: '',
+    newPin2: '',
+    changePinError: '',
+    // ui state
+    view: 'duties',
+    boardCategory: 'am',
+    taskWeekOffset: 0,
+    taskSelectedDow: todayDowMonIndex(),
+    loginSelected: null,
+    pinInput: '',
+    loginError: '',
+    setupDraftName: '',
+    setupDraftManager: false,
+    showAddTask: false,
+    weekOffset: 0,
+    stockStatusFilter: 'all',
+    stockCategory: 'cleaning',
+    towelFilter: 'out',
+    msgChannel: 'team',
+    codes: [],
+    docs: [],
+    needTeamCode: false,
+    teamCodeError: '',
+    loadError: false
+  };
+
+
+  // ---------------- BACKEND (private Google Sheet via Apps Script) ----------------
+  const API_URL = 'https://script.google.com/macros/s/AKfycbzKdwp1sK_ef-5u6v6baOy1Ovc3vgcOOK2cT3BSGAYHmjeF8_8wNF0R0JYo7lnzALWw9Q/exec';
+  const CODE_KEY = 'altstaff_team_code';
+  function lsGet(k){ try{ return localStorage.getItem(k); }catch(e){ return null; } }
+  function lsSet(k, v){ try{ if(v === null) localStorage.removeItem(k); else localStorage.setItem(k, v); }catch(e){} }
+  let teamCode = lsGet(CODE_KEY) || '';
+  const store = { versions: {}, base: {} };
+  const savingKeys = new Set();
+
+  async function api(payload){
+    const r = await fetch(API_URL, { method: 'POST', body: JSON.stringify(Object.assign({ code: teamCode }, payload)) });
+    const res = await r.json();
+    if(res && res.error === 'code'){ needTeamCode('That team code didn’t work. Ask a manager for the current one.'); }
+    return res;
+  }
+  function parseOr(v, fallback){ try{ return v ? JSON.parse(v) : fallback; }catch(e){ return fallback; } }
+  function clone(v){ return v === undefined ? undefined : JSON.parse(JSON.stringify(v)); }
+
+  function itemId(key, it){
+    if(it && typeof it === 'object'){
+      if(it.id) return 'id:' + it.id;
+      if(key === 'roster' && it.name) return 'name:' + it.name;
+      if(key === 'hours') return 'hw:' + it.name + '|' + it.weekKey;
+      if(key === 'availability') return 'av:' + it.name + '|' + it.monthKey;
+    }
+    return 'json:' + JSON.stringify(it);
+  }
+  // 3-way merge so two people saving at once don't wipe each other's changes
+  function mergeValues(key, base, local, server){
+    if(!Array.isArray(local) || !Array.isArray(server)) return local;
+    const toMap = arr => { const m = new Map(); (arr || []).forEach(x => m.set(itemId(key, x), x)); return m; };
+    const B = toMap(base), L = toMap(local), S = toMap(server);
+    const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
+    const out = [];
+    server.forEach(sItem => {
+      const id = itemId(key, sItem);
+      if(L.has(id)){
+        const lItem = L.get(id);
+        out.push(B.has(id) && same(B.get(id), lItem) ? sItem : lItem);
+      }else if(!B.has(id)){
+        out.push(sItem); // someone else added it
+      } // else: we deleted it
+    });
+    local.forEach(lItem => {
+      const id = itemId(key, lItem);
+      if(S.has(id)) return;
+      if(!B.has(id) || !same(B.get(id), lItem)) out.push(lItem); // new here, or changed here after someone else removed it
+    });
+    return out;
+  }
+
+  async function saveKey(key, value){
+    let local = value;
+    savingKeys.add(key);
+    setSync('saving');
+    try{
+      for(let attempt = 0; attempt < 4; attempt++){
+        const res = await api({ action: 'save', key, value: JSON.stringify(local), baseVersion: store.versions[key] || 0 });
+        if(res.ok){
+          store.versions[key] = res.version;
+          store.base[key] = clone(local);
+          setSync('saved');
+          return true;
+        }
+        if(res.conflict){
+          const server = parseOr(res.value, Array.isArray(local) ? [] : local);
+          const merged = mergeValues(key, store.base[key], local, server);
+          store.versions[key] = res.version;
+          store.base[key] = clone(server);
+          local = merged;
+          state[key] = merged;
+          continue;
+        }
+        console.error('Save failed for', key, res.error);
+        break;
+      }
+    }catch(e){
+      console.error('Storage error saving', key, e);
+    }finally{
+      savingKeys.delete(key);
+    }
+    setSync('error');
+    return false;
+  }
+
+  let syncTimer = null;
+  function setSync(mode){
+    let el = document.getElementById('syncStatus');
+    if(!el){ el = document.createElement('div'); el.id = 'syncStatus'; document.body.appendChild(el); }
+    clearTimeout(syncTimer);
+    el.className = 'sync-' + mode;
+    el.textContent = mode === 'saving' ? 'Saving…' : mode === 'saved' ? 'Saved' : 'Couldn’t save — check your connection and try again';
+    el.style.display = 'block';
+    if(mode === 'saved') syncTimer = setTimeout(() => { el.style.display = 'none'; }, 1500);
+  }
+
+  function needTeamCode(err){
+    state.needTeamCode = true;
+    state.teamCodeError = err || '';
+    state.loaded = true;
+    render();
+  }
+
+  async function loadAll(){
+    const res = await api({ action: 'load' });
+    if(!res.ok) throw new Error(res.error || 'load failed');
+    const vals = {};
+    Object.keys(res.data || {}).forEach(k => {
+      store.versions[k] = res.data[k].version;
+      vals[k] = parseOr(res.data[k].value, undefined);
+      store.base[k] = clone(vals[k]);
+    });
+    state.codes = res.codes || [];
+    state.docs = res.docs || [];
+    return vals;
+  }
+
+  async function refreshFromServer(){
+    if(!state.loaded || state.needTeamCode || !teamCode || document.hidden) return;
+    let res;
+    try{ res = await api({ action: 'load', versions: store.versions }); }catch(e){ return; }
+    if(!res || !res.ok) return;
+    let changed = false;
+    Object.keys(res.data || {}).forEach(k => {
+      if(savingKeys.has(k)) return;
+      const v = parseOr(res.data[k].value, undefined);
+      if(v === undefined) return;
+      store.versions[k] = res.data[k].version;
+      store.base[k] = clone(v);
+      state[k] = v;
+      changed = true;
+    });
+    if(!changed) return;
+    const a = document.activeElement;
+    const typing = a && /^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName) && a.type !== 'checkbox' && a.type !== 'button';
+    if(!typing) render();
+  }
+  setInterval(refreshFromServer, 30000);
+  document.addEventListener('visibilitychange', () => { if(!document.hidden) refreshFromServer(); });
+
+  function renderTeamCode(){
+    return `
+      <div class="login-wrap">
+        <div class="login-card">
+          <div class="brand">${AC_MARK}<h1>Staff App</h1></div>
+          <p class="eyebrow">ALT Cranbourne · Team access</p>
+          <p class="subline">Enter the team code to open the app on this device. You only need to do this once.</p>
+          <div class="pin-row">
+            <input type="text" id="teamCodeInput" placeholder="Team code" autocomplete="off" autocapitalize="characters" value="">
+            <button class="primary-btn" id="teamCodeSubmit">Enter</button>
+          </div>
+          <div class="error-text" id="teamCodeErr">${esc(state.teamCodeError || '')}</div>
+        </div>
+      </div>`;
+  }
+  function attachTeamCodeHandlers(){
+    const input = document.getElementById('teamCodeInput');
+    const go = async () => {
+      const val = input.value.trim();
+      if(!val) return;
+      const err = document.getElementById('teamCodeErr');
+      err.textContent = 'Checking…';
+      teamCode = val;
+      state.needTeamCode = false;
+      state.loaded = false;
+      try{
+        const res = await api({ action: 'ping' });
+        if(!res.ok) return;
+        lsSet(CODE_KEY, teamCode);
+        render();
+        await init();
+      }catch(e){
+        needTeamCode('Couldn’t reach the app. Check the internet connection and try again.');
+      }
+    };
+    document.getElementById('teamCodeSubmit').onclick = go;
+    input.onkeydown = e => { if(e.key === 'Enter') go(); };
+    input.focus();
+  }
+
+
+  function dt(category, title, frequency){
+    return { id: uid(), title, category, frequency, recurring: frequency !== 'once', assignedTo: 'anyone', createdBy: 'ALT Cranbourne', createdAt: todayStr() };
+  }
+
+
+  function dtd(category, title, days){ const t = dt(category, title, 'daily'); t.days = days; return t; }
+  const WK = ['Mon','Tue','Wed','Thu','Fri'];
+  const DEFAULT_TASKS = [
+    // AM SHIFT
+    dtd('am', 'Check and reply to messages, DMs and emails', WK),
+    dtd('am', 'Contact new leads and update their status', WK),
+    dtd('am', 'Check the altitude room is set and tidy', WK),
+    dtd('am', 'Red report: text members away 7 days, add a note in Hapana Grow (date, initials, what was sent)', ['Mon']),
+    // PM SHIFT
+    dtd('pm', 'Wipe down all equipment and benches', WK),
+    dtd('pm', 'Empty bins, restock towels and wipes', WK),
+    dtd('pm', 'Orange report: pull Recent Attendees (Mon to Wed) from Hapana Core', ['Wed']),
+    dtd('pm', 'Check in with trial (Kickstarter) members', ['Tue','Thu']),
+    // ON SHIFT
+    dt('ongoing', 'Greet members and make sure everyone is checked in', 'daily'),
+    dt('ongoing', 'Re-rack weights and tidy the floor between classes', 'daily'),
+    // WEEKLY CLEANING
+    ...[
+      'Clean bathrooms and change rooms',
+      'Vacuum and mop the floors',
+      'Clean all mirrors',
+      'Wipe down the altitude room walls and doors',
+      'Dust speakers, fans and shelves',
+      'Restock toilet paper, soap and paper towels'
+    ].map(t => dt('cleaning', t, 'weekly'))
+  ];
+
+
+  async function init(){
+    if(!teamCode){ needTeamCode(''); return; }
+    let vals;
+    try{
+      vals = await loadAll();
+    }catch(e){
+      if(state.needTeamCode) return;
+      state.loadError = true; state.loaded = true; render();
+      return;
+    }
+    state.loadError = false;
+    const pick = (k, d) => vals[k] === undefined ? d : vals[k];
+    const roster = pick('roster', []), tasks = pick('tasks', []), completions = pick('completions', []),
+      messages = pick('messages', []), hours = pick('hours', []), stock = pick('stock', []),
+      towels = pick('towels', []), masterPin = pick('masterPin', '1234'), availability = pick('availability', []);
+    state.roster = roster;
+    state.tasks = tasks;
+    state.completions = completions;
+    state.messages = messages;
+    state.hours = hours;
+    state.stock = stock;
+    state.towels = towels;
+    state.masterPin = masterPin;
+    state.availability = availability;
+    if(state.tasks.length === 0){
+      state.tasks = DEFAULT_TASKS;
+      await saveKey('tasks', state.tasks);
+    }
+    state.loaded = true;
+    render();
+  }
+
+
+  function todayStr(){ return new Date().toDateString(); }
+  function todayISODate(){
+    const d = new Date();
+    const y = d.getFullYear(), m = String(d.getMonth()+1).padStart(2,'0'), day = String(d.getDate()).padStart(2,'0');
+    return `${y}-${m}-${day}`;
+  }
+  function nowTime(){
+    const d = new Date();
+    return d.toLocaleTimeString([], {hour:'2-digit', minute:'2-digit'});
+  }
+  function uid(){ return Date.now().toString(36) + Math.random().toString(36).slice(2,7); }
+  function isManagerUser(name){
+    if(state.previewMode) return true;
+    const p = state.roster.find(r => r.name === name);
+    return p ? !!p.manager : false;
+  }
+  function getWeekStart(offset){
+    const d = new Date();
+    d.setDate(d.getDate() + offset*7);
+    const day = d.getDay(); // 0 sun .. 6 sat
+    let diff = day - 1; // move back to the most recent Monday (day 1)
+    if(diff < 0) diff += 7;
+    d.setDate(d.getDate() - diff);
+    d.setHours(0,0,0,0);
+    return d;
+  }
+  function fmtDate(d){
+    return d.toLocaleDateString([], {month:'short', day:'numeric'});
+  }
+  function weekKey(d){
+    return d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate();
+  }
+
+
+  function isTaskDone(task, dateStr){
+    if(task.frequency === 'weekly'){
+      const wk = weekKey(getWeekStart(0));
+      return state.completions.find(c => c.taskId === task.id && c.weekKey === wk);
+    }else if(task.recurring){
+      return state.completions.find(c => c.taskId === task.id && c.date === (dateStr || todayStr()));
+    }else{
+      return state.completions.find(c => c.taskId === task.id);
+    }
+  }
+
+
+  function esc(s){
+    return (s || '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  }
+
+
+  // ---------------- RENDER ----------------
+  function render(){
+    const app = document.getElementById('app');
+    if(state.needTeamCode){
+      app.innerHTML = renderTeamCode();
+      attachTeamCodeHandlers();
+      return;
+    }
+    if(!state.loaded){
+      app.innerHTML = '<div class="login-wrap"><p style="color:var(--chalk-dim)">Loading the board…</p></div>';
+      return;
+    }
+    if(state.loadError){
+      app.innerHTML = '<div class="login-wrap"><div class="login-card"><p class="subline">Couldn\u2019t load the app. Check the internet connection.</p><button class="primary-btn" id="retryLoad">Try again</button></div></div>';
+      document.getElementById('retryLoad').onclick = () => { state.loaded = false; state.loadError = false; render(); init(); };
+      return;
+    }
+    if(!state.currentUser){
+      const showSetup = state.roster.length === 0 || state.showSetupScreen;
+      if(state.setupAuthMode){
+        app.innerHTML = renderSetupAuth();
+        attachSetupAuthHandlers();
+      }else if(showSetup){
+        app.innerHTML = renderSetup();
+        attachSetupHandlers();
+      }else{
+        app.innerHTML = renderLogin();
+        attachLoginScreenHandlers();
+      }
+      return;
+    }
+    if(state.forceChangePin){
+      app.innerHTML = renderChangePin();
+      attachChangePinHandlers();
+      return;
+    }
+    app.innerHTML = renderShell();
+    attachShellHandlers();
+  }
+
+
+  // ---------------- MANAGER GATE (before roster management) ----------------
+  function renderSetupAuth(){
+    const managers = state.roster.filter(r => r.manager);
+    return `
+      <div class="login-wrap">
+        <div class="login-card">
+          <div class="brand">${AC_MARK}<h1>Manager sign-in</h1></div>
+          <p class="eyebrow">ALT Cranbourne · Staff App</p>
+          <p class="subline">Team and PIN management is manager-only. Sign in as a manager to continue.</p>
+          ${managers.length === 0 ? `
+            <div class="empty-state">No managers are set up yet. Ask whoever ran the original setup to mark someone as a manager, or reset PINs directly with them.</div>
+          ` : `
+            <div class="name-grid" id="mgrGrid">
+              ${managers.map(r => `<button class="name-tag ${state.setupAuthSelected===r.name?'selected':''}" data-mgr-name="${esc(r.name)}">${esc(r.name)}</button>`).join('')}
+            </div>
+            ${state.setupAuthSelected ? `
+              <div class="pin-row">
+                <input type="password" id="mgrPinInput" placeholder="••••" inputmode="numeric" maxlength="6" value="${esc(state.setupAuthPin)}" autofocus>
+                <button class="primary-btn" id="mgrPinSubmit">Enter</button>
+              </div>
+            ` : ''}
+          `}
+          <div class="error-text">${esc(state.setupAuthError)}</div>
+          <div style="margin-top:10px;">
+            <button class="link-btn" id="cancelSetupAuth">← Back to sign in</button>
+          </div>
+        </div>
+      </div>
+    `;
+  }
+
+
+  function attachSetupAuthHandlers(){
+    document.querySelectorAll('[data-mgr-name]').forEach(btn => {
+      btn.onclick = () => {
+        state.setupAuthSelected = btn.dataset.mgrName;
+        state.setupAuthPin = '';
+        state.setupAuthError = '';
+        render();
+      };
+    });
+    const pinEl = document.getElementById('mgrPinInput');
+    const submit = () => {
+      const person = state.roster.find(r => r.name === state.setupAuthSelected && r.manager);
+      if(person && person.pin === state.setupAuthPin.trim()){
+        state.setupAuthMode = false;
+        state.showSetupScreen = true;
+        state.setupAuthSelected = null;
+        state.setupAuthPin = '';
+        state.setupAuthError = '';
+        render();
+      }else{
+        state.setupAuthError = 'Wrong PIN — try again.';
+        render();
+      }
+    };
+    if(pinEl){
+      pinEl.oninput = e => state.setupAuthPin = e.target.value;
+      pinEl.onkeydown = e => { if(e.key === 'Enter') submit(); };
+    }
+    const submitBtn = document.getElementById('mgrPinSubmit');
+    if(submitBtn) submitBtn.onclick = submit;
+    const cancelBtn = document.getElementById('cancelSetupAuth');
+    if(cancelBtn) cancelBtn.onclick = () => {
+      state.setupAuthMode = false;
+      state.setupAuthSelected = null;
+      state.setupAuthPin = '';
+      state.setupAuthError = '';
+      render();
+    };
+  }
+
+
+  // ---------------- SETUP (first run) ----------------
+  function renderSetup(){
+    return `
+      <div class="login-wrap">
+        <div class="login-card">
+          <div class="brand">${AC_MARK}<h1>Set up your team</h1></div>
+          <p class="eyebrow">ALT Cranbourne · Staff App</p>
+          <p class="subline">Add each team member with a name. Everyone signs in with the master PIN below the first time, then sets their own.</p>
+
+
+          <label style="display:block; font-size:11px; color:var(--chalk-dim); text-transform:uppercase; letter-spacing:.05em; margin-bottom:6px;">Master PIN (given to new team members)</label>
+          <div class="pin-readout">${esc(state.masterPin)}</div>
+          <div class="setup-row">
+            <input type="text" id="masterCodeField" inputmode="numeric" autocomplete="off" maxlength="6" value="${esc(state.masterPin)}" style="flex:1;">
+            <button class="ghost-btn" id="saveMasterPinBtn">Save</button>
+          </div>
+          <div class="error-text" id="masterPinMsg"></div>
+
+
+          <div class="setup-row" style="margin-top:16px;">
+            <input type="text" id="draftName" placeholder="Full name" value="${esc(state.setupDraftName)}" maxlength="30">
+          </div>
+          <label class="checkbox-line"><input type="checkbox" id="draftManager" ${state.setupDraftManager?'checked':''}> Manager (sees team hours + can manage tasks)</label>
+          <div style="margin-top:12px; display:flex; gap:8px;">
+            <button class="primary-btn" id="addMemberBtn">Add member</button>
+          </div>
+          <div class="setup-list" id="setupList">
+            ${state.roster.map((r,i) => `
+              <div class="setup-list-item">
+                <span>${esc(r.name)}<span class="role">${r.manager?'Manager':'Team'}</span>${r.mustChangePin?`<span class="role" style="color:var(--signal);">Sign in with master PIN: ${esc(state.masterPin)}</span>`:''}</span>
+                <span style="display:flex; gap:10px;">
+                  <button class="link-btn" data-reset-idx="${i}">Reset PIN</button>
+                  <button class="link-btn" data-remove-idx="${i}">Remove</button>
+                </span>
+              </div>
+            `).join('') || '<span style="color:var(--chalk-dim); font-size:13px;">No one added yet.</span>'}
+          </div>
+          <button class="primary-btn" id="finishSetupBtn" ${state.roster.length===0?'disabled':''} style="width:100%; margin-top:6px;">Done — go to sign in</button>
+          ${state.roster.length === 0 ? `
+            <div style="text-align:center; margin-top:14px;">
+              <button class="link-btn" id="previewBtn">Just want to look around first? Preview the app →</button>
+            </div>
+          ` : ''}
+        </div>
+      </div>
+    `;
+  }
+
+
+  // ---------------- LOGIN ----------------
+  function renderLogin(){
+    return `
+      <div class="login-wrap">
+        <div class="login-card">
+          <div class="brand">${AC_MARK}<h1>ALT Cranbourne</h1></div>
+          <p class="eyebrow">Staff App</p>
+          <p class="subline">Tap your name, then enter your PIN.</p>
+          <div class="name-grid" id="nameGrid">
+            ${state.roster.map(r => `<button class="name-tag ${state.loginSelected===r.name?'selected':''}" data-name="${esc(r.name)}">${esc(r.name)}</button>`).join('')}
+          </div>
+          ${state.loginSelected ? `
+            <div class="pin-row">
+              <input type="password" id="pinInput" placeholder="••••" inputmode="numeric" maxlength="6" value="${esc(state.pinInput)}" autofocus>
+              <button class="primary-btn" id="submitPinBtn">Enter</button>
+            </div>
+          ` : ''}
+          <div class="error-text">${esc(state.loginError)}</div>
+          <div style="margin-top:10px; text-align:right;">
+            <button class="link-btn" id="addPersonBtn">Manage team (managers only)</button>
+          </div>
+          <div style="margin-top:18px; padding-top:14px; border-top:1px solid var(--track);">
+            ${!state.showResetConfirm ? `
+              <button class="link-btn" id="showResetBtn" style="color:var(--chalk-dim);">Locked out entirely? Reset team &amp; start over</button>
+            ` : `
+              <p style="color:var(--chalk-dim); font-size:12.5px; margin-bottom:8px;">This clears everyone's profile and PINs so you can set the team up again from scratch. Tasks, hours, and other data stay as they are. Type RESET to confirm.</p>
+              <div class="setup-row">
+                <input type="text" id="resetConfirmInput" placeholder="Type RESET" value="${esc(state.resetConfirmText)}">
+                <button class="ghost-btn" id="confirmResetBtn">Reset team</button>
+              </div>
+              <button class="link-btn" id="cancelResetBtn" style="margin-top:6px;">Cancel</button>
+            `}
+          </div>
+        </div>
+      </div>
+    `;
+  }
+
+
+  function attachSetupHandlers(){
+    const nameEl = document.getElementById('draftName');
+    const mgrEl = document.getElementById('draftManager');
+    if(nameEl) nameEl.oninput = e => state.setupDraftName = e.target.value;
+    if(mgrEl) mgrEl.onchange = e => state.setupDraftManager = e.target.checked;
+
+
+    const masterPinEl = document.getElementById('masterCodeField');
+    const saveMasterBtn = document.getElementById('saveMasterPinBtn');
+    if(saveMasterBtn) saveMasterBtn.onclick = async () => {
+      const val = masterPinEl.value.trim();
+      const msgEl = document.getElementById('masterPinMsg');
+      if(val.length < 4){
+        msgEl.style.color = 'var(--signal)';
+        msgEl.textContent = 'Master PIN needs at least 4 digits.';
+        return;
+      }
+      const previous = state.masterPin;
+      state.masterPin = val;
+      const ok = await saveKey('masterPin', state.masterPin);
+      if(!ok){
+        state.masterPin = previous;
+        msgEl.style.color = 'var(--signal)';
+        msgEl.textContent = "Couldn't save — check your connection and try again.";
+        return;
+      }
+      msgEl.style.color = 'var(--green)';
+      msgEl.textContent = 'Saved.';
+    };
+
+
+    const addBtn = document.getElementById('addMemberBtn');
+    if(addBtn) addBtn.onclick = async () => {
+      const name = state.setupDraftName.trim();
+      if(!name){
+        state.loginError = 'Enter a name.';
+        render();
+        return;
+      }
+      const newPerson = {name, pin: state.masterPin, manager: state.setupDraftManager, mustChangePin: true};
+      state.roster.push(newPerson);
+      const ok = await saveKey('roster', state.roster);
+      if(!ok){
+        state.roster = state.roster.filter(r => r !== newPerson);
+        state.loginError = "Couldn't save — check your connection and try again.";
+        render();
+        return;
+      }
+      state.setupDraftName = '';
+      state.setupDraftManager = false;
+      state.loginError = '';
+      state.showSetupScreen = true;
+      render();
+    };
+    document.querySelectorAll('[data-remove-idx]').forEach(btn => {
+      btn.onclick = async () => {
+        const idx = parseInt(btn.dataset.removeIdx);
+        const removed = state.roster[idx];
+        state.roster.splice(idx, 1);
+        const ok = await saveKey('roster', state.roster);
+        if(!ok){
+          state.roster.splice(idx, 0, removed);
+          state.loginError = "Couldn't remove — check your connection and try again.";
+        }
+        render();
+      };
+    });
+    document.querySelectorAll('[data-reset-idx]').forEach(btn => {
+      btn.onclick = async () => {
+        const person = state.roster[parseInt(btn.dataset.resetIdx)];
+        const previousPin = person.pin, previousMustChange = person.mustChangePin;
+        person.pin = state.masterPin;
+        person.mustChangePin = true;
+        const ok = await saveKey('roster', state.roster);
+        if(!ok){
+          person.pin = previousPin;
+          person.mustChangePin = previousMustChange;
+          state.loginError = "Couldn't reset — check your connection and try again.";
+        }
+        render();
+      };
+    });
+    const finishBtn = document.getElementById('finishSetupBtn');
+    if(finishBtn) finishBtn.onclick = () => { state.showSetupScreen = false; render(); };
+    const previewBtn = document.getElementById('previewBtn');
+    if(previewBtn) previewBtn.onclick = () => {
+      state.previewMode = true;
+      state.currentUser = 'Preview';
+      state.showSetupScreen = false;
+      render();
+    };
+  }
+
+
+  function attachLoginScreenHandlers(){
+    document.querySelectorAll('[data-name]').forEach(btn => {
+      btn.onclick = () => {
+        state.loginSelected = btn.dataset.name;
+        state.pinInput = '';
+        state.loginError = '';
+        render();
+      };
+    });
+    const pinEl = document.getElementById('pinInput');
+    if(pinEl){
+      pinEl.oninput = e => state.pinInput = e.target.value;
+      pinEl.onkeydown = e => { if(e.key === 'Enter') doLogin(); };
+    }
+    const submitBtn = document.getElementById('submitPinBtn');
+    if(submitBtn) submitBtn.onclick = doLogin;
+    const addPersonBtn = document.getElementById('addPersonBtn');
+    if(addPersonBtn) addPersonBtn.onclick = () => {
+      state.setupAuthMode = true;
+      state.setupAuthSelected = null;
+      state.setupAuthPin = '';
+      state.setupAuthError = '';
+      render();
+    };
+
+
+    const showResetBtn = document.getElementById('showResetBtn');
+    if(showResetBtn) showResetBtn.onclick = () => {
+      state.showResetConfirm = true;
+      state.resetConfirmText = '';
+      render();
+    };
+    const cancelResetBtn = document.getElementById('cancelResetBtn');
+    if(cancelResetBtn) cancelResetBtn.onclick = () => {
+      state.showResetConfirm = false;
+      state.resetConfirmText = '';
+      render();
+    };
+    const resetInput = document.getElementById('resetConfirmInput');
+    if(resetInput) resetInput.oninput = e => state.resetConfirmText = e.target.value;
+    const confirmResetBtn = document.getElementById('confirmResetBtn');
+    if(confirmResetBtn) confirmResetBtn.onclick = async () => {
+      if(state.resetConfirmText.trim().toUpperCase() !== 'RESET'){
+        state.loginError = 'Type RESET exactly to confirm.';
+        render();
+        return;
+      }
+      state.roster = [];
+      state.masterPin = '1234';
+      await Promise.all([saveKey('roster', state.roster), saveKey('masterPin', state.masterPin)]);
+      state.showResetConfirm = false;
+      state.resetConfirmText = '';
+      state.loginError = '';
+      render();
+    };
+  }
+
+
+  function doLogin(){
+    const person = state.roster.find(r => r.name === state.loginSelected);
+    if(person && person.pin === state.pinInput.trim()){
+      state.currentUser = person.name;
+      state.loginError = '';
+      state.loginSelected = null;
+      state.pinInput = '';
+      if(person.mustChangePin){
+        state.forceChangePin = true;
+        state.newPin1 = '';
+        state.newPin2 = '';
+        state.changePinError = '';
+      }
+      render();
+    }else{
+      state.loginError = 'Wrong PIN — try again.';
+      render();
+    }
+  }
+
+
+  // ---------------- FORCED PIN CHANGE ----------------
+  function renderChangePin(){
+    return `
+      <div class="login-wrap">
+        <div class="login-card">
+          <div class="brand">${AC_MARK}<h1>Set your PIN</h1></div>
+          <p class="eyebrow">ALT Cranbourne · Staff App</p>
+          <p class="subline">You're signed in with the master PIN, ${esc(state.currentUser)}. Choose a personal 4-digit PIN so only you can sign in as yourself.</p>
+          <div class="pin-row">
+            <input type="password" id="newPin1" placeholder="New PIN" inputmode="numeric" maxlength="6" value="${esc(state.newPin1)}" autofocus>
+            <input type="password" id="newPin2" placeholder="Confirm PIN" inputmode="numeric" maxlength="6" value="${esc(state.newPin2)}">
+          </div>
+          <div class="error-text">${esc(state.changePinError)}</div>
+          <button class="primary-btn" id="savePinBtn" style="width:100%; margin-top:10px;">Save my PIN</button>
+        </div>
+      </div>
+    `;
+  }
+
+
+  function attachChangePinHandlers(){
+    const p1 = document.getElementById('newPin1');
+    const p2 = document.getElementById('newPin2');
+    p1.oninput = e => state.newPin1 = e.target.value;
+    p2.oninput = e => state.newPin2 = e.target.value;
+    const submit = async () => {
+      const a = state.newPin1.trim();
+      const b = state.newPin2.trim();
+      if(a.length < 4){
+        state.changePinError = 'PIN needs at least 4 digits.';
+        render();
+        return;
+      }
+      if(a !== b){
+        state.changePinError = 'PINs don\'t match — try again.';
+        render();
+        return;
+      }
+      if(a === state.masterPin){
+        state.changePinError = 'Choose a PIN different from the master PIN.';
+        render();
+        return;
+      }
+      const person = state.roster.find(r => r.name === state.currentUser);
+      const previousPin = person.pin;
+      const previousMustChange = person.mustChangePin;
+      person.pin = a;
+      person.mustChangePin = false;
+      const ok = await saveKey('roster', state.roster);
+      if(!ok){
+        person.pin = previousPin;
+        person.mustChangePin = previousMustChange;
+        state.changePinError = "Couldn't save your PIN — check your connection and try again.";
+        render();
+        return;
+      }
+      state.forceChangePin = false;
+      render();
+    };
+    document.getElementById('savePinBtn').onclick = submit;
+    p2.onkeydown = e => { if(e.key === 'Enter') submit(); };
+  }
+
+
+  // ---------------- APP SHELL ----------------
+  function renderShell(){
+    const manager = isManagerUser(state.currentUser);
+    return `
+      <div class="topbar">
+        <div class="brand">${AC_MARK}<h1>ALT Cranbourne</h1><span class="topbar-sub">Staff App</span></div>
+        <div class="user-chip">
+          <span class="who">${state.previewMode ? 'Previewing the app' : `Signed in as <b>${esc(state.currentUser)}</b>${manager?' · Manager':''}`}</span>
+          <button class="ghost-btn" id="logoutBtn">${state.previewMode ? 'Exit preview' : 'Switch'}</button>
+        </div>
+      </div>
+      ${state.previewMode ? `<div class="preview-banner">You're previewing with sample tasks — nothing here is saved to a real profile. <button class="link-btn" id="previewSetupBtn">Set up your team →</button></div>` : ''}
+      <div class="tabs">
+        <button class="tab ${state.view==='duties'?'active':''}" data-view="duties">Shift Tasks</button>
+        <button class="tab ${state.view==='mytasks'?'active':''}" data-view="mytasks">My Tasks</button>
+        <button class="tab ${state.view==='cleaning'?'active':''}" data-view="cleaning">Cleaning</button>
+        <button class="tab ${state.view==='messages'?'active':''}" data-view="messages">Messages</button>
+        <button class="tab ${state.view==='hours'?'active':''}" data-view="hours">Hours</button>
+        <button class="tab ${state.view==='availability'?'active':''}" data-view="availability">Availability</button>
+        <button class="tab ${state.view==='stock'?'active':''}" data-view="stock">Stock</button>
+      </div>
+      <div class="content">
+        ${state.view==='duties' ? renderTaskBoard('duties') : ''}
+        ${state.view==='mytasks' ? renderTaskBoard('mine') : ''}
+        ${state.view==='cleaning' ? renderTaskBoard('cleaning') : ''}
+        ${state.view==='messages' ? renderMessages() : ''}
+        ${state.view==='hours' ? renderHours() : ''}
+        ${state.view==='availability' ? renderAvailability() : ''}
+        ${state.view==='stock' ? renderStock() : ''}
+      </div>
+    `;
+  }
+
+
+  function attachShellHandlers(){
+    document.getElementById('logoutBtn').onclick = () => {
+      state.currentUser = null;
+      state.previewMode = false;
+      state.forceChangePin = false;
+      render();
+    };
+    const previewSetupBtn = document.getElementById('previewSetupBtn');
+    if(previewSetupBtn) previewSetupBtn.onclick = () => {
+      state.currentUser = null;
+      state.previewMode = false;
+      state.showSetupScreen = true;
+      render();
+    };
+    document.querySelectorAll('.tab').forEach(t => {
+      t.onclick = () => { state.view = t.dataset.view; render(); };
+    });
+    if(state.view === 'duties') attachTaskBoardHandlers('duties');
+    if(state.view === 'mytasks') attachTaskBoardHandlers('mine');
+    if(state.view === 'cleaning') attachTaskBoardHandlers('cleaning');
+    if(state.view === 'messages') attachMessageHandlers();
+    if(state.view === 'hours') attachHoursHandlers();
+    if(state.view === 'stock') attachStockHandlers();
+    if(state.view === 'availability') attachAvailabilityHandlers();
+  }
+
+
+  // ---------------- TASKS ----------------
+  const CATEGORY_LABELS = { am: 'AM Shift', pm: 'PM Shift', ongoing: 'On Shift', cleaning: 'Cleaning' };
+  const CATEGORY_UNIT = { am: 'AM shift', pm: 'PM shift', ongoing: 'ongoing', cleaning: 'weekly cleaning' };
+  const MON_DOW_NAMES = ['Mon','Tue','Wed','Thu','Fri','Sat','Sun'];
+
+
+  function mondayOf(date){
+    const d = new Date(date);
+    const day = d.getDay();
+    const diff = (day === 0 ? -6 : 1 - day);
+    d.setDate(d.getDate() + diff);
+    d.setHours(0,0,0,0);
+    return d;
+  }
+  function todayDowMonIndex(){
+    const d = new Date().getDay();
+    return d === 0 ? 6 : d - 1;
+  }
+  function selectedTaskDate(){
+    const base = mondayOf(new Date());
+    base.setDate(base.getDate() + state.taskWeekOffset*7 + state.taskSelectedDow);
+    return base;
+  }
+
+
+  function renderWeekBar(){
+    const monday = mondayOf(new Date());
+    monday.setDate(monday.getDate() + state.taskWeekOffset*7);
+    const weekEnd = new Date(monday); weekEnd.setDate(weekEnd.getDate()+6);
+    const todayMid = new Date(); todayMid.setHours(0,0,0,0);
+
+
+    const cells = [0,1,2,3,4,5,6].map(i => {
+      const d = new Date(monday); d.setDate(d.getDate()+i);
+      const isFuture = d.getTime() > todayMid.getTime();
+      const isSelected = i === state.taskSelectedDow;
+      const isToday = d.getTime() === todayMid.getTime();
+      return `<button class="week-day-btn ${isSelected?'active':''} ${isToday?'is-today':''}" data-dow="${i}" ${isFuture?'disabled':''}>
+        <span class="wd-name">${MON_DOW_NAMES[i]}</span>
+        <span class="wd-num">${d.getDate()}</span>
+      </button>`;
+    }).join('');
+
+
+    return `
+      <div class="week-nav">
+        <button id="prevWeekTaskBtn">‹ Prev week</button>
+        <span class="week-label">${fmtDate(monday)} – ${fmtDate(weekEnd)}${state.taskWeekOffset===0?' (this week)':''}</span>
+        <button id="nextWeekTaskBtn" ${state.taskWeekOffset>=0?'disabled':''}>Next week ›</button>
+      </div>
+      <div class="week-day-grid">${cells}</div>
+    `;
+  }
+
+
+  function renderTaskBoard(scope){
+    if(scope === 'mine'){
+      const manager = isManagerUser(state.currentUser);
+      const mine = state.tasks.filter(t => t.assignedTo === state.currentUser);
+      const doneCount = mine.filter(t => isTaskDone(t)).length;
+      const total = mine.length;
+      const pct = total ? Math.round((doneCount/total)*100) : 0;
+
+
+      return `
+        <h2 class="section-title">My Tasks</h2>
+        ${total > 0 ? `
+          <div class="scoreboard">
+            <div>
+              <div class="score-num">${doneCount}/${total}</div>
+              <div class="score-label">assigned to you</div>
+            </div>
+            <div class="score-bar-wrap">
+              <div class="score-label">${pct}% complete</div>
+              <div class="score-bar-track"><div class="score-bar-fill" style="width:${pct}%"></div></div>
+            </div>
+          </div>
+        ` : ''}
+
+
+        <button class="ghost-btn" id="toggleAddTask" style="margin-bottom:14px;">${state.showAddTask ? 'Cancel' : '+ Add task'}</button>
+        ${state.showAddTask ? renderMyTaskAddForm(manager) : ''}
+
+
+        ${mine.length === 0 ? `<div class="empty-state">Nothing assigned to you yet.</div>` : ''}
+        ${mine.map(t => renderTaskRow(t, manager, null, true)).join('')}
+      `;
+    }
+
+
+    const isCleaning = scope === 'cleaning';
+    const cat = isCleaning ? 'cleaning' : state.boardCategory;
+    const catTasks = state.tasks.filter(t => t.category === cat);
+    const visible = isCleaning ? catTasks : catTasks.filter(t => !t.days || !t.days.length || t.days.indexOf(MON_DOW_NAMES[state.taskSelectedDow]) > -1);
+    const manager = isManagerUser(state.currentUser);
+
+
+    let viewDateStr = null, isToday = true, selectedDate = null;
+    if(!isCleaning){
+      selectedDate = selectedTaskDate();
+      viewDateStr = selectedDate.toDateString();
+      const todayMid = new Date(); todayMid.setHours(0,0,0,0);
+      isToday = selectedDate.getTime() === todayMid.getTime();
+    }
+
+
+    const doneCount = visible.filter(t => isTaskDone(t, viewDateStr)).length;
+    const total = visible.length;
+    const pct = total ? Math.round((doneCount/total)*100) : 0;
+    const periodLabel = isCleaning ? 'this week' : (isToday ? 'today' : selectedDate.toLocaleDateString([], {weekday:'short', month:'short', day:'numeric'}));
+    const title = scope==='duties' ? 'Shift Tasks' : 'Cleaning';
+
+
+    return `
+      <h2 class="section-title">${title}</h2>
+      <div class="scoreboard">
+        <div>
+          <div class="score-num">${doneCount}/${total}</div>
+          <div class="score-label">${CATEGORY_LABELS[cat]} done ${periodLabel}</div>
+        </div>
+        <div class="score-bar-wrap">
+          <div class="score-label">${pct}% complete</div>
+          <div class="score-bar-track"><div class="score-bar-fill" style="width:${pct}%"></div></div>
+        </div>
+      </div>
+
+
+      ${!isCleaning ? `
+        <div class="pill-group" style="margin-bottom:14px;">
+          <button class="pill ${cat==='am'?'active':''}" data-cat="am">AM Shift</button>
+          <button class="pill ${cat==='pm'?'active':''}" data-cat="pm">PM Shift</button>
+          <button class="pill ${cat==='ongoing'?'active':''}" data-cat="ongoing">On Shift</button>
+        </div>
+        ${renderWeekBar()}
+        ${!isToday ? `<p class="handbook-intro" style="margin-top:10px;">Reviewing ${esc(selectedDate.toLocaleDateString([], {weekday:'long', month:'short', day:'numeric'}))} — ticks are locked so the record stays accurate. Select today to check things off.</p>` : '<div style="margin-top:14px;"></div>'}
+      ` : ''}
+
+
+      <button class="ghost-btn" id="toggleAddTask" style="margin-bottom:14px;">${state.showAddTask ? 'Cancel' : '+ Add task'}</button>
+      ${state.showAddTask ? renderAddTaskForm(cat, isCleaning) : ''}
+
+
+      ${visible.length === 0 ? `<div class="empty-state">Nothing here yet. Add the first ${CATEGORY_UNIT[cat]} task above.</div>` : ''}
+      ${visible.map(t => renderTaskRow(t, manager, viewDateStr, isCleaning ? true : isToday)).join('')}
+    `;
+  }
+
+
+  function renderMyTaskAddForm(manager){
+    return `
+      <div class="add-card">
+        <div class="field-row">
+          <input type="text" id="myTaskTitle" placeholder="Task title, e.g. Wipe down cardio machines">
+        </div>
+        <div class="field-row">
+          <select id="myTaskCategory">
+            <option value="am">AM Shift</option>
+            <option value="pm">PM Shift</option>
+            <option value="ongoing">On Shift</option>
+            <option value="cleaning">Cleaning</option>
+          </select>
+        </div>
+        <label class="checkbox-line"><input type="checkbox" id="myTaskRecurring" checked> Repeats (daily, or weekly for Cleaning)</label>
+        ${manager ? `
+          <p style="margin:14px 0 8px; font-size:12px; color:var(--chalk-dim); text-transform:uppercase; letter-spacing:.05em;">Assign to</p>
+          <div class="assign-grid">
+            ${state.roster.map(r => `
+              <label class="checkbox-line assign-check">
+                <input type="checkbox" class="my-assign-person" value="${esc(r.name)}" ${r.name===state.currentUser?'checked':''}> ${esc(r.name)}${r.name===state.currentUser?' (you)':''}
+              </label>
+            `).join('')}
+          </div>
+        ` : ''}
+        <div style="margin-top:12px;">
+          <button class="primary-btn" id="createMyTaskBtn">${manager ? 'Add task' : 'Add to my list'}</button>
+        </div>
+        <div class="error-text" id="myTaskMsg"></div>
+      </div>
+    `;
+  }
+
+
+  function renderAddTaskForm(cat, isCleaning){
+    return `
+      <div class="add-card">
+        <div class="field-row">
+          <input type="text" id="newTaskTitle" placeholder="Task title, e.g. Wipe down cardio machines">
+        </div>
+        <div class="field-row">
+          ${isCleaning ? `<input type="hidden" id="newTaskCategory" value="cleaning">` : `
+            <select id="newTaskCategory">
+              <option value="am" ${cat==='am'?'selected':''}>AM Shift</option>
+              <option value="pm" ${cat==='pm'?'selected':''}>PM Shift</option>
+              <option value="ongoing" ${cat==='ongoing'?'selected':''}>On Shift</option>
+            </select>
+          `}
+          <select id="newTaskAssignee">
+            <option value="anyone">Anyone</option>
+            ${state.roster.map(r => `<option value="${esc(r.name)}">${esc(r.name)}</option>`).join('')}
+          </select>
+        </div>
+        ${isCleaning ? '' : `<p style="margin:10px 0 4px; font-size:12px; color:var(--chalk-dim); text-transform:uppercase; letter-spacing:.05em;">Which days? (leave all unticked for every day)</p>
+        <div class="day-pick">${MON_DOW_NAMES.map(d => `<label><input type="checkbox" class="new-task-day" value="${d}"> ${d}</label>`).join('')}</div>`}
+        <label class="checkbox-line"><input type="checkbox" id="newTaskRecurring" checked> ${isCleaning ? 'Repeats every week' : 'Repeats each week on those days'}</label>
+        <div style="margin-top:12px;">
+          <button class="primary-btn" id="createTaskBtn">Add to board</button>
+        </div>
+      </div>
+    `;
+  }
+
+
+  function renderTaskRow(task, manager, viewDateStr, editable){
+    const doneRecord = isTaskDone(task, viewDateStr);
+    const canDelete = manager || task.createdBy === state.currentUser;
+    const locked = !editable;
+    return `
+      <div class="task-row">
+        <button class="check ${doneRecord?'done':''} ${locked?'locked':''}" data-toggle-task="${task.id}" ${locked?'disabled':''}>${doneRecord?'✓':''}</button>
+        <div class="task-body">
+          <div class="task-title ${doneRecord?'done':''}">${esc(task.title)}</div>
+          <div class="task-meta">
+            <span class="tag">${esc(CATEGORY_LABELS[task.category] || task.category)}</span>
+            <span class="tag assign">${task.assignedTo==='anyone' ? 'Anyone' : esc(task.assignedTo)}</span>
+            ${task.frequency === 'weekly' ? '<span class="tag">Weekly</span>' : (task.days && task.days.length ? `<span class="tag task-days">${task.days.join(',')==='Mon,Tue,Wed,Thu,Fri' ? 'Weekdays' : esc(task.days.join(', '))}</span>` : (task.recurring ? '<span class="tag">Daily</span>' : ''))}
+            ${doneRecord ? `<span class="tag done-by">Done by ${esc(doneRecord.completedBy)} · ${esc(doneRecord.completedAt)}</span>` : ''}
+          </div>
+        </div>
+        ${canDelete ? `<button class="task-del" data-delete-task="${task.id}" title="Remove task">✕</button>` : ''}
+      </div>
+    `;
+  }
+
+
+  function attachTaskBoardHandlers(scope){
+    const isCleaning = scope === 'cleaning';
+    document.querySelectorAll('[data-cat]').forEach(b => b.onclick = () => { state.boardCategory = b.dataset.cat; state.showAddTask=false; render(); });
+    const toggleAddTask = document.getElementById('toggleAddTask');
+    if(toggleAddTask) toggleAddTask.onclick = () => { state.showAddTask = !state.showAddTask; render(); };
+
+
+    if(!isCleaning){
+      const prevWeekBtn = document.getElementById('prevWeekTaskBtn');
+      if(prevWeekBtn) prevWeekBtn.onclick = () => { state.taskWeekOffset -= 1; render(); };
+      const nextWeekBtn = document.getElementById('nextWeekTaskBtn');
+      if(nextWeekBtn) nextWeekBtn.onclick = () => { if(state.taskWeekOffset < 0){ state.taskWeekOffset += 1; render(); } };
+      document.querySelectorAll('[data-dow]').forEach(btn => {
+        if(btn.disabled) return;
+        btn.onclick = () => { state.taskSelectedDow = Number(btn.dataset.dow); render(); };
+      });
+    }
+
+
+    const createBtn = document.getElementById('createTaskBtn');
+    if(createBtn) createBtn.onclick = async () => {
+      const title = document.getElementById('newTaskTitle').value.trim();
+      if(!title) return;
+      const category = document.getElementById('newTaskCategory').value;
+      const assignedTo = document.getElementById('newTaskAssignee').value;
+      const recurring = document.getElementById('newTaskRecurring').checked;
+      const frequency = !recurring ? 'once' : (category === 'cleaning' ? 'weekly' : 'daily');
+      const days = Array.from(document.querySelectorAll('.new-task-day:checked')).map(el => el.value);
+      const task = { id: uid(), title, category, assignedTo, recurring, frequency, createdBy: state.currentUser, createdAt: todayStr() };
+      if(days.length && days.length < 7) task.days = days;
+      state.tasks.push(task);
+      await saveKey('tasks', state.tasks);
+      if(assignedTo !== 'anyone' && assignedTo !== state.currentUser){
+        state.messages.push({ id: uid(), from: 'system', text: `${state.currentUser} assigned "${title}" to ${assignedTo}`, timestamp: Date.now(), display: nowTime() });
+        await saveKey('messages', state.messages);
+      }
+      state.showAddTask = false;
+      render();
+    };
+
+
+    const createMyTaskBtn = document.getElementById('createMyTaskBtn');
+    if(createMyTaskBtn) createMyTaskBtn.onclick = async () => {
+      const title = document.getElementById('myTaskTitle').value.trim();
+      const msgEl = document.getElementById('myTaskMsg');
+      const category = document.getElementById('myTaskCategory').value;
+      const recurring = document.getElementById('myTaskRecurring').checked;
+      const frequency = !recurring ? 'once' : (category === 'cleaning' ? 'weekly' : 'daily');
+      const manager = isManagerUser(state.currentUser);
+      const assignees = manager
+        ? Array.from(document.querySelectorAll('.my-assign-person:checked')).map(el => el.value)
+        : [state.currentUser];
+
+
+      if(!title){
+        if(msgEl) msgEl.textContent = 'Give the task a title.';
+        return;
+      }
+      if(assignees.length === 0){
+        if(msgEl) msgEl.textContent = 'Tick at least one person to assign this to.';
+        return;
+      }
+
+
+      const newTasks = assignees.map(name => ({
+        id: uid(), title, category, assignedTo: name, recurring, frequency,
+        createdBy: state.currentUser, createdAt: todayStr()
+      }));
+      state.tasks.push(...newTasks);
+      const ok = await saveKey('tasks', state.tasks);
+      if(!ok){
+        state.tasks = state.tasks.filter(t => !newTasks.includes(t));
+        if(msgEl) msgEl.textContent = "Couldn't save — check your connection and try again.";
+        return;
+      }
+
+
+      const others = assignees.filter(name => name !== state.currentUser);
+      if(others.length){
+        state.messages.push({ id: uid(), from: 'system', text: `${state.currentUser} assigned "${title}" to ${others.join(', ')}`, timestamp: Date.now(), display: nowTime() });
+        await saveKey('messages', state.messages);
+      }
+
+
+      state.showAddTask = false;
+      render();
+    };
+
+
+    document.querySelectorAll('[data-toggle-task]').forEach(btn => {
+      if(btn.disabled) return;
+      btn.onclick = async () => {
+        const taskId = btn.dataset.toggleTask;
+        const task = state.tasks.find(t => t.id === taskId);
+        const existing = isTaskDone(task);
+        if(existing){
+          if(existing.completedBy === state.currentUser || isManagerUser(state.currentUser)){
+            state.completions = state.completions.filter(c => c !== existing);
+          }
+        }else{
+          state.completions.push({ taskId, date: todayStr(), weekKey: weekKey(getWeekStart(0)), completedBy: state.currentUser, completedAt: nowTime() });
+        }
+        await saveKey('completions', state.completions);
+        render();
+      };
+    });
+
+
+    document.querySelectorAll('[data-delete-task]').forEach(btn => {
+      btn.onclick = async () => {
+        const taskId = btn.dataset.deleteTask;
+        state.tasks = state.tasks.filter(t => t.id !== taskId);
+        state.completions = state.completions.filter(c => c.taskId !== taskId);
+        await Promise.all([saveKey('tasks', state.tasks), saveKey('completions', state.completions)]);
+        render();
+      };
+    });
+  }
+
+
+
+
+
+
+  // ---------------- MESSAGES ----------------
+  function renderMessages(){
+    const channel = state.msgChannel || 'team';
+    const others = state.roster.filter(r => r.name !== state.currentUser);
+    const isTeam = channel === 'team';
+    const msgs = state.messages.filter(m => {
+      if(isTeam) return !m.to;
+      if(m.from === 'system') return false;
+      return (m.from === state.currentUser && m.to === channel) || (m.from === channel && m.to === state.currentUser);
+    }).slice(-150);
+
+
+    return `
+      <h2 class="section-title">Messages</h2>
+      <div class="pill-group" style="margin-bottom:14px; flex-wrap:wrap;">
+        <button class="pill ${isTeam?'active':''}" data-channel="team">Team</button>
+        ${others.map(r => `<button class="pill ${channel===r.name?'active':''}" data-channel="${esc(r.name)}">${esc(r.name)}</button>`).join('')}
+      </div>
+      ${!isTeam ? `<p class="handbook-intro" style="margin-top:-6px;">Private thread with ${esc(channel)} — only the two of you see this.</p>` : ''}
+      <div class="msg-feed" id="msgFeed">
+        ${msgs.length === 0 ? `<div class="empty-state">${isTeam ? 'No messages yet — say hi to the team.' : `No messages with ${esc(channel)} yet.`}</div>` : ''}
+        ${msgs.map(m => {
+          if(m.from === 'system') return `<div class="msg system">${esc(m.text)} <span class="time">${esc(m.display||'')}</span></div>`;
+          const mine = m.from === state.currentUser;
+          return `<div class="msg ${mine?'mine':''}">
+            <div class="sender">${esc(m.from)}</div>
+            <div class="txt">${esc(m.text)}</div>
+            <div class="time">${esc(m.display||'')}</div>
+          </div>`;
+        }).join('')}
+      </div>
+      <div class="compose-row">
+        <input type="text" id="msgInput" placeholder="${isTeam ? 'Message the team…' : `Message ${channel}…`}">
+        <button class="primary-btn" id="sendMsgBtn">Send</button>
+      </div>
+    `;
+  }
+
+
+  function attachMessageHandlers(){
+    document.querySelectorAll('[data-channel]').forEach(b => b.onclick = () => { state.msgChannel = b.dataset.channel; render(); });
+    const feed = document.getElementById('msgFeed');
+    if(feed) feed.scrollTop = feed.scrollHeight;
+    const input = document.getElementById('msgInput');
+    const send = async () => {
+      const text = input.value.trim();
+      if(!text) return;
+      const channel = state.msgChannel || 'team';
+      const msg = { id: uid(), from: state.currentUser, text, timestamp: Date.now(), display: nowTime() };
+      if(channel !== 'team') msg.to = channel;
+      state.messages.push(msg);
+      await saveKey('messages', state.messages);
+      input.value = '';
+      render();
+    };
+    document.getElementById('sendMsgBtn').onclick = send;
+    input.onkeydown = e => { if(e.key === 'Enter') send(); };
+  }
+
+
+  // ---------------- HOURS ----------------
+  function timeToMinutes(t){
+    if(!t) return null;
+    const parts = t.split(':');
+    if(parts.length < 2) return null;
+    const h = Number(parts[0]), m = Number(parts[1]);
+    if(isNaN(h) || isNaN(m)) return null;
+    return h*60+m;
+  }
+  function shiftHours(start, end){
+    const s = timeToMinutes(start), e = timeToMinutes(end);
+    if(s===null || e===null || e<=s) return 0;
+    return (e-s)/60;
+  }
+  function emptyShift(){ return {s1start:'', s1end:'', s2start:'', s2end:''}; }
+  function dayHours(shift){
+    if(!shift) return 0;
+    return shiftHours(shift.s1start, shift.s1end) + shiftHours(shift.s2start, shift.s2end);
+  }
+  function weekTotalHours(shifts){
+    return (shifts || []).reduce((sum, sh) => sum + dayHours(sh), 0);
+  }
+  function fmtHours(n){
+    const r = Math.round(n*100)/100;
+    return (r % 1 === 0) ? String(r) : r.toFixed(2);
+  }
+
+
+  function renderHours(){
+    const weekStart = getWeekStart(state.weekOffset);
+    const wk = weekKey(weekStart);
+    const weekEnd = new Date(weekStart); weekEnd.setDate(weekEnd.getDate()+6);
+    const dayLabels = ['Mon','Tue','Wed','Thu','Fri','Sat','Sun'];
+
+
+    const mySubmission = state.hours.find(h => h.name === state.currentUser && h.weekKey === wk);
+    const shifts = mySubmission && mySubmission.shifts ? mySubmission.shifts : dayLabels.map(() => emptyShift());
+    const total = weekTotalHours(shifts);
+
+
+    const manager = isManagerUser(state.currentUser);
+    let teamTable = '';
+    if(manager){
+      teamTable = `
+        <h2 class="section-title" style="margin-top:28px;">Team hours — ${fmtDate(weekStart)} to ${fmtDate(weekEnd)}</h2>
+        <table class="hours-table">
+          <thead><tr><th>Name</th>${dayLabels.map(d=>`<th>${d}</th>`).join('')}<th>Total</th></tr></thead>
+          <tbody>
+            ${state.roster.map(r => {
+              const sub = state.hours.find(h => h.name === r.name && h.weekKey === wk);
+              const subShifts = sub && sub.shifts ? sub.shifts : null;
+              const tot = subShifts ? weekTotalHours(subShifts) : (sub && sub.days ? sub.days.reduce((a,b)=>a+Number(b||0),0) : null);
+              return `<tr>
+                <td>${esc(r.name)}</td>
+                ${dayLabels.map((_,i) => `<td class="mono">${subShifts ? fmtHours(dayHours(subShifts[i])) : '—'}</td>`).join('')}
+                <td class="mono">${tot!==null ? fmtHours(tot)+' hrs' : 'not submitted'}</td>
+              </tr>`;
+            }).join('')}
+          </tbody>
+        </table>
+      `;
+    }
+
+
+    return `
+      <h2 class="section-title">Weekly hours</h2>
+      <p class="handbook-intro">Pay week runs Monday to Sunday. Enter start/end times for each shift — split shifts get a second row.</p>
+      <div class="week-nav">
+        <button id="prevWeekBtn">‹ Prev</button>
+        <span class="week-label">${fmtDate(weekStart)} – ${fmtDate(weekEnd)}${state.weekOffset===0?' (this pay week)':''}</span>
+        <button id="nextWeekBtn" ${state.weekOffset>=0?'disabled':''}>Next ›</button>
+      </div>
+      <div class="shift-list">
+        ${dayLabels.map((d,i) => {
+          const sh = shifts[i] || emptyShift();
+          return `
+          <div class="shift-day-row">
+            <div class="shift-day-label">${d}</div>
+            <div class="shift-inputs">
+              <div class="shift-pair">
+                <span class="shift-pair-label">Shift 1</span>
+                <input type="time" class="mono" data-shift-idx="${i}" data-shift-field="s1start" value="${esc(sh.s1start||'')}">
+                <span class="shift-dash">–</span>
+                <input type="time" class="mono" data-shift-idx="${i}" data-shift-field="s1end" value="${esc(sh.s1end||'')}">
+              </div>
+              <div class="shift-pair">
+                <span class="shift-pair-label">Shift 2</span>
+                <input type="time" class="mono" data-shift-idx="${i}" data-shift-field="s2start" value="${esc(sh.s2start||'')}">
+                <span class="shift-dash">–</span>
+                <input type="time" class="mono" data-shift-idx="${i}" data-shift-field="s2end" value="${esc(sh.s2end||'')}">
+              </div>
+            </div>
+            <div class="shift-day-total mono" id="dayTotal_${i}">${fmtHours(dayHours(sh))}h</div>
+          </div>
+        `;}).join('')}
+      </div>
+      <div class="total-chip mono" id="weekTotalChip">Total: ${fmtHours(total)} hrs</div>
+      <div style="margin-top:10px;">
+        <textarea id="hoursNotes" rows="2" placeholder="Notes for payroll (optional)" style="width:100%;">${esc(mySubmission ? mySubmission.notes : '')}</textarea>
+      </div>
+      <div style="margin-top:12px;">
+        <button class="primary-btn" id="submitHoursBtn">${mySubmission ? 'Update submission' : 'Submit hours'}</button>
+        ${mySubmission ? `<span style="color:var(--chalk-dim); font-size:12.5px; margin-left:10px;">Last submitted ${esc(mySubmission.submittedAt)}</span>` : ''}
+      </div>
+      ${teamTable}
+    `;
+  }
+
+
+  function attachHoursHandlers(){
+    document.getElementById('prevWeekBtn').onclick = () => { state.weekOffset -= 1; render(); };
+    document.getElementById('nextWeekBtn').onclick = () => { if(state.weekOffset < 0){ state.weekOffset += 1; render(); } };
+
+
+    function readShiftsFromForm(){
+      const shifts = [0,1,2,3,4,5,6].map(() => emptyShift());
+      document.querySelectorAll('[data-shift-idx]').forEach(input => {
+        const idx = Number(input.dataset.shiftIdx);
+        const field = input.dataset.shiftField;
+        shifts[idx][field] = input.value;
+      });
+      return shifts;
+    }
+
+
+    document.querySelectorAll('[data-shift-idx]').forEach(input => {
+      input.oninput = () => {
+        const idx = Number(input.dataset.shiftIdx);
+        const shifts = readShiftsFromForm();
+        const dayTotalEl = document.getElementById('dayTotal_' + idx);
+        if(dayTotalEl) dayTotalEl.textContent = fmtHours(dayHours(shifts[idx])) + 'h';
+        const weekChip = document.getElementById('weekTotalChip');
+        if(weekChip) weekChip.textContent = 'Total: ' + fmtHours(weekTotalHours(shifts)) + ' hrs';
+      };
+    });
+
+
+    document.getElementById('submitHoursBtn').onclick = async () => {
+      const weekStart = getWeekStart(state.weekOffset);
+      const wk = weekKey(weekStart);
+      const shifts = readShiftsFromForm();
+      const notes = document.getElementById('hoursNotes').value.trim();
+      const existingIdx = state.hours.findIndex(h => h.name === state.currentUser && h.weekKey === wk);
+      const record = { name: state.currentUser, weekKey: wk, shifts, notes, submittedAt: new Date().toLocaleString([], {month:'short', day:'numeric', hour:'2-digit', minute:'2-digit'}) };
+      if(existingIdx >= 0) state.hours[existingIdx] = record; else state.hours.push(record);
+      await saveKey('hours', state.hours);
+      render();
+    };
+  }
+
+
+  // ---------------- AVAILABILITY ----------------
+  const MONTH_NAMES = ['January','February','March','April','May','June','July','August','September','October','November','December'];
+  const DOW_NAMES = ['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];
+
+
+  function daysInMonth(year, monthIdx){ return new Date(year, monthIdx+1, 0).getDate(); }
+
+
+  function availabilityWindow(){
+    const now = new Date();
+    const y = now.getFullYear(), m = now.getMonth(), today = now.getDate();
+    const thisMonthLen = daysInMonth(y, m);
+    const closeDay = thisMonthLen - 6;
+    const isOpen = today >= 10 && today <= closeDay;
+    const targetDate = new Date(y, m+1, 1);
+    return {
+      targetYear: targetDate.getFullYear(),
+      targetMonthIdx: targetDate.getMonth(),
+      isOpen,
+      openDay: 10,
+      closeDay,
+      today,
+      thisMonthName: MONTH_NAMES[m],
+      thisYear: y
+    };
+  }
+
+
+  function monthKeyFor(year, monthIdx){ return year + '-' + (monthIdx+1); }
+
+
+  function renderAvailability(){
+    const win = availabilityWindow();
+    const mk = monthKeyFor(win.targetYear, win.targetMonthIdx);
+    const targetLabel = MONTH_NAMES[win.targetMonthIdx] + ' ' + win.targetYear;
+    const dim = daysInMonth(win.targetYear, win.targetMonthIdx);
+    const manager = isManagerUser(state.currentUser);
+
+
+    const mySub = state.availability.find(a => a.name === state.currentUser && a.monthKey === mk);
+    const myDays = (mySub && mySub.days) ? mySub.days : {};
+
+
+    const statusMeta = {
+      available: {label:'Available', cls:'avail-available'},
+      unavailable: {label:'Unavailable', cls:'avail-unavailable'},
+      limited: {label:'Limited', cls:'avail-limited'}
+    };
+
+
+    function dayCell(dayNum, status, clickable){
+      const s = status || 'unavailable';
+      const meta = statusMeta[s];
+      const dt = new Date(win.targetYear, win.targetMonthIdx, dayNum);
+      const dow = DOW_NAMES[dt.getDay()];
+      return `<button class="avail-cell ${meta.cls}" ${clickable ? `data-avail-day="${dayNum}"` : 'disabled'}>
+        <span class="avail-daynum">${dayNum}</span>
+        <span class="avail-dow">${dow}</span>
+      </button>`;
+    }
+
+
+    let windowNotice = '';
+    if(!win.isOpen){
+      if(win.today < win.openDay){
+        windowNotice = `<div class="empty-state">Availability for <b>${targetLabel}</b> opens on the ${win.openDay}${ordinalSuffix(win.openDay)} of ${win.thisMonthName}.</div>`;
+      }else{
+        windowNotice = `<div class="empty-state">Availability submissions for <b>${targetLabel}</b> closed on the ${win.closeDay}${ordinalSuffix(win.closeDay)} of ${win.thisMonthName}. Contact your manager for any late changes.</div>`;
+      }
+    }
+
+
+    let mineSection = `
+      <h2 class="section-title">Your availability — ${targetLabel}</h2>
+      ${windowNotice}
+      ${!win.isOpen && !mySub ? '' : `
+        <div class="avail-legend">
+          <span class="avail-legend-item"><span class="avail-dot avail-available"></span> Available</span>
+          <span class="avail-legend-item"><span class="avail-dot avail-limited"></span> Limited</span>
+          <span class="avail-legend-item"><span class="avail-dot avail-unavailable"></span> Unavailable</span>
+          ${win.isOpen ? '<span style="color:var(--chalk-dim); font-size:12px;">Tap a day to cycle through</span>' : ''}
+        </div>
+        <div class="avail-grid">
+          ${Array.from({length: dim}, (_,i) => i+1).map(d => dayCell(d, myDays[d], win.isOpen)).join('')}
+        </div>
+        <div style="margin-top:10px;">
+          <textarea id="availNotes" rows="2" placeholder="Notes (e.g. 'limited Tues 9am–1pm only')" style="width:100%;" ${win.isOpen?'':'disabled'}>${esc(mySub ? mySub.notes||'' : '')}</textarea>
+        </div>
+        ${win.isOpen ? `
+          <div style="margin-top:12px;">
+            <button class="primary-btn" id="submitAvailBtn">${mySub ? 'Update availability' : 'Submit availability'}</button>
+            ${mySub ? `<span style="color:var(--chalk-dim); font-size:12.5px; margin-left:10px;">Last submitted ${esc(mySub.submittedAt)}</span>` : ''}
+          </div>
+        ` : (mySub ? `<p style="color:var(--chalk-dim); font-size:12.5px; margin-top:10px;">Submitted ${esc(mySub.submittedAt)} — locked now the window's closed.</p>` : '')}
+      `}
+    `;
+
+
+    let managerSection = '';
+    if(manager){
+      managerSection = `
+        <h2 class="section-title" style="margin-top:30px;">Team availability — ${targetLabel}</h2>
+        ${state.roster.map(r => {
+          const sub = state.availability.find(a => a.name === r.name && a.monthKey === mk);
+          return `
+            <div class="avail-person-card">
+              <div class="avail-person-head">
+                <span class="doc-name">${esc(r.name)}</span>
+                ${sub ? `<span class="tag done-by">Submitted ${esc(sub.submittedAt)}</span>` : '<span class="tag">Not submitted</span>'}
+              </div>
+              ${sub ? `
+                <div class="avail-grid avail-grid-compact">
+                  ${Array.from({length: dim}, (_,i) => i+1).map(d => dayCell(d, sub.days ? sub.days[d] : null, false)).join('')}
+                </div>
+                ${sub.notes ? `<p class="doc-sub" style="margin-top:6px;">${esc(sub.notes)}</p>` : ''}
+              ` : ''}
+            </div>
+          `;
+        }).join('')}
+      `;
+    }
+
+
+    return mineSection + managerSection;
+  }
+
+
+  function ordinalSuffix(n){
+    const j = n % 10, k = n % 100;
+    if(j===1 && k!==11) return 'st';
+    if(j===2 && k!==12) return 'nd';
+    if(j===3 && k!==13) return 'rd';
+    return 'th';
+  }
+
+
+  function attachAvailabilityHandlers(){
+    const win = availabilityWindow();
+    if(!win.isOpen) return;
+    const mk = monthKeyFor(win.targetYear, win.targetMonthIdx);
+    const mySub = state.availability.find(a => a.name === state.currentUser && a.monthKey === mk);
+    let workingDays = Object.assign({}, mySub ? mySub.days : {});
+    const order = ['unavailable','available','limited'];
+
+
+    document.querySelectorAll('[data-avail-day]').forEach(btn => {
+      btn.onclick = () => {
+        const day = btn.dataset.availDay;
+        const current = workingDays[day] || 'unavailable';
+        const next = order[(order.indexOf(current)+1) % order.length];
+        workingDays[day] = next;
+        btn.className = 'avail-cell avail-' + next;
+      };
+    });
+
+
+    document.getElementById('submitAvailBtn').onclick = async () => {
+      const notes = document.getElementById('availNotes').value.trim();
+      const existingIdx = state.availability.findIndex(a => a.name === state.currentUser && a.monthKey === mk);
+      const record = { name: state.currentUser, monthKey: mk, days: workingDays, notes, submittedAt: new Date().toLocaleString([], {month:'short', day:'numeric', hour:'2-digit', minute:'2-digit'}) };
+      if(existingIdx >= 0) state.availability[existingIdx] = record; else state.availability.push(record);
+      await saveKey('availability', state.availability);
+      render();
+    };
+  }
+
+
+  // ---------------- STOCK ----------------
+  const STOCK_CATEGORY_LABELS = { cleaning: 'Cleaning', supps: 'Supplements & drinks', merch: 'Merch', general: 'General' };
+
+
+  function renderStock(){
+    const cat = state.stockCategory;
+    const filter = state.stockStatusFilter;
+    const catStock = state.stock.filter(s => (s.category || 'general') === cat);
+    const filtered = catStock.filter(s => filter==='all' ? true : s.status===filter);
+    const manager = isManagerUser(state.currentUser);
+    return `
+      <h2 class="section-title">Stock orders</h2>
+      <div class="pill-group" style="margin-bottom:14px;">
+        <button class="pill ${cat==='cleaning'?'active':''}" data-stock-cat="cleaning">Cleaning</button>
+        <button class="pill ${cat==='supps'?'active':''}" data-stock-cat="supps">Supps & drinks</button>
+        <button class="pill ${cat==='merch'?'active':''}" data-stock-cat="merch">Merch</button>
+        <button class="pill ${cat==='general'?'active':''}" data-stock-cat="general">General</button>
+      </div>
+      <div class="add-card">
+        <div class="field-row">
+          <input type="text" id="stockItem" placeholder="Item, e.g. Disinfectant wipes">
+          <input type="number" id="stockQty" placeholder="Qty" min="1" value="1">
+          <input type="text" id="stockUnit" placeholder="Unit (boxes, bottles…)">
+        </div>
+        <div class="field-row">
+          <input type="text" id="stockNote" placeholder="Note (optional)">
+        </div>
+        <button class="primary-btn" id="addStockBtn">Add to ${esc(STOCK_CATEGORY_LABELS[cat])} order</button>
+      </div>
+      <div class="pill-group" style="margin-bottom:14px;">
+        <button class="pill ${filter==='all'?'active':''}" data-status="all">All</button>
+        <button class="pill ${filter==='needed'?'active':''}" data-status="needed">Needed</button>
+        <button class="pill ${filter==='ordered'?'active':''}" data-status="ordered">Ordered</button>
+        <button class="pill ${filter==='received'?'active':''}" data-status="received">Received</button>
+      </div>
+      ${filtered.length === 0 ? `<div class="empty-state">Nothing in the ${esc(STOCK_CATEGORY_LABELS[cat])} order — add a request above.</div>` : ''}
+      ${filtered.map(s => `
+        <div class="stock-row">
+          <div class="stock-info">
+            <div class="stock-name">${esc(s.item)} <span class="mono" style="color:var(--chalk-dim); font-size:12.5px;">× ${esc(String(s.qty))}${s.unit? ' '+esc(s.unit):''}</span></div>
+            <div class="stock-sub">Requested by ${esc(s.requestedBy)}${s.note ? ' · '+esc(s.note) : ''}</div>
+          </div>
+          <span class="status-badge status-${s.status}">${s.status}</span>
+          <div class="stock-actions">
+            ${s.status==='needed' ? `<button class="ghost-btn" data-advance="${s.id}">Mark ordered</button>` : ''}
+            ${s.status==='ordered' ? `<button class="ghost-btn" data-advance="${s.id}">Mark received</button>` : ''}
+            ${(manager || s.requestedBy===state.currentUser) ? `<button class="task-del" data-remove-stock="${s.id}">✕</button>` : ''}
+          </div>
+        </div>
+      `).join('')}
+    `;
+  }
+
+
+  function attachStockHandlers(){
+    document.querySelectorAll('[data-stock-cat]').forEach(b => b.onclick = () => { state.stockCategory = b.dataset.stockCat; render(); });
+    document.querySelectorAll('[data-status]').forEach(b => b.onclick = () => { state.stockStatusFilter = b.dataset.status; render(); });
+    document.getElementById('addStockBtn').onclick = async () => {
+      const item = document.getElementById('stockItem').value.trim();
+      if(!item) return;
+      const qty = document.getElementById('stockQty').value || 1;
+      const unit = document.getElementById('stockUnit').value.trim();
+      const note = document.getElementById('stockNote').value.trim();
+      state.stock.push({ id: uid(), item, qty, unit, note, category: state.stockCategory, status: 'needed', requestedBy: state.currentUser, createdAt: Date.now() });
+      await saveKey('stock', state.stock);
+      render();
+    };
+    document.querySelectorAll('[data-advance]').forEach(btn => {
+      btn.onclick = async () => {
+        const s = state.stock.find(x => x.id === btn.dataset.advance);
+        s.status = s.status === 'needed' ? 'ordered' : 'received';
+        await saveKey('stock', state.stock);
+        render();
+      };
+    });
+    document.querySelectorAll('[data-remove-stock]').forEach(btn => {
+      btn.onclick = async () => {
+        state.stock = state.stock.filter(x => x.id !== btn.dataset.removeStock);
+        await saveKey('stock', state.stock);
+        render();
+      };
+    });
+  }
+
+
+  // ---------------- TOWEL RENTAL LOG ----------------
+  function renderTowels(){
+    const sorted = [...state.towels].sort((a,b) => b.createdAt - a.createdAt);
+    const manager = isManagerUser(state.currentUser);
+
+
+    return `
+      <h2 class="section-title">Towel rental log</h2>
+      <div class="add-card">
+        <div class="field-row">
+          <input type="text" id="towelName" placeholder="Member name">
+          <input type="date" id="towelDate" value="${esc(todayISODate())}">
+        </div>
+        <button class="primary-btn" id="logTowelBtn">Add to log</button>
+      </div>
+      ${sorted.length === 0 ? `<div class="empty-state">No entries yet — log the first one above.</div>` : ''}
+      <table class="hours-table">
+        <thead><tr><th>Name</th><th>Date</th><th></th></tr></thead>
+        <tbody>
+          ${sorted.map(t => `
+            <tr>
+              <td>${esc(t.memberName)}</td>
+              <td class="mono">${esc(t.date)}</td>
+              <td style="text-align:right;">${(manager || t.loggedBy === state.currentUser) ? `<button class="task-del" data-remove-towel="${t.id}">✕</button>` : ''}</td>
+            </tr>
+          `).join('')}
+        </tbody>
+      </table>
+    `;
+  }
+
+
+  function attachTowelHandlers(){
+    document.getElementById('logTowelBtn').onclick = async () => {
+      const memberName = document.getElementById('towelName').value.trim();
+      const dateVal = document.getElementById('towelDate').value;
+      if(!memberName) return;
+      const displayDate = dateVal ? new Date(dateVal + 'T00:00:00').toLocaleDateString([], {month:'short', day:'numeric', year:'numeric'}) : todayStr();
+      state.towels.push({
+        id: uid(),
+        memberName,
+        date: displayDate,
+        loggedBy: state.currentUser,
+        createdAt: Date.now()
+      });
+      await saveKey('towels', state.towels);
+      render();
+    };
+    document.querySelectorAll('[data-remove-towel]').forEach(btn => {
+      btn.onclick = async () => {
+        state.towels = state.towels.filter(x => x.id !== btn.dataset.removeTowel);
+        await saveKey('towels', state.towels);
+        render();
+      };
+    });
+  }
+
+
+  // ---------------- HANDBOOK ----------------
+  function renderHandbook(){
+    return `
+      <h2 class="section-title">Handbook</h2>
+      ${renderDocuments()}
+
+
+      <details class="hb-section" open>
+        <summary>Team identity &amp; staff expectations</summary>
+        <div class="hb-body">
+          <h4>Front desk legends</h4>
+          <p>If you believe you're capable of more and you're ready to prove it to yourself — you belong here. We go above. We go beyond. We bring relentless energy and undeniable effort. We don't chase everyone. We build a space for those willing to lock in, commit, and rise. We train with intent. We coach with pride. We greet every member like they matter, because they do.</p>
+          <h4>You set the standard with your presence</h4>
+          <p>Both at reception and on the gym floor — people know who to turn to, knowing you're part of Team AC.</p>
+          <h4>Leading by example &amp; taking initiative</h4>
+          <p>You don't have to be asked, you take action. You show those around you that you're capable of going above and beyond to complete tasks — even ones you didn't need to do.</p>
+          <h4>Team work</h4>
+          <p>Your shift may be alone, but your workload isn't. Use communication and go above and beyond to keep day-to-day operations seamless.</p>
+          <h4>Ownership of behaviours &amp; pride in performance</h4>
+          <p>Take responsibility for your actions, reactions and behaviours. Be proud of your output on each shift and make every member's visit one to remember.</p>
+        </div>
+      </details>
+
+
+${renderCodes()}
+    `;
+  }
+
+
+  function renderDocuments(){
+    const docs = state.docs || [];
+    return `
+      <div class="doc-list">
+        <h3 class="doc-head">Documents</h3>
+        ${docs.length ? docs.map(d => `
+          <div class="doc-row">
+            <span class="doc-name">${esc(d.name)}</span>
+            <button class="ghost-btn" data-doc-open="${esc(d.id)}">Open</button>
+          </div>`).join('') : `<div class="empty-state">No handbook PDFs yet. A manager can add them to the "AC FOH Handbook PDFs" folder in Google Drive.</div>`}
+        <div class="error-text" id="docMsg"></div>
+      </div>`;
+  }
+
+  function renderCodes(){
+    const codes = state.codes || [];
+    const manager = isManagerUser(state.currentUser);
+    return `
+      <details class="hb-section">
+        <summary>Codes &amp; contacts</summary>
+        <div class="hb-body">
+          ${codes.length ? `<table class="code-table">${codes.map(c => `<tr><td>${esc(c.label)}</td><td><b>${esc(c.value)}</b></td></tr>`).join('')}</table>`
+            : '<p>No codes added yet.</p>'}
+          ${manager ? '<p class="hb-note">Managers: edit these in the private Google Sheet (Codes tab). Changes show here next time the dashboard loads.</p>' : ''}
+        </div>
+      </details>`;
+  }
+
+  function attachHandbookHandlers(){
+    document.querySelectorAll('[data-doc-open]').forEach(btn => {
+      btn.onclick = async () => {
+        const msg = document.getElementById('docMsg');
+        const win = window.open('', '_blank');
+        if(win){ try{ win.document.write('<p style="font-family:sans-serif;padding:20px">Opening…</p>'); }catch(e){} }
+        btn.disabled = true; btn.textContent = 'Opening…';
+        try{
+          const res = await api({action:'doc', id: btn.dataset.docOpen});
+          if(!res.ok) throw new Error(res.error || 'failed');
+          const bytes = Uint8Array.from(atob(res.b64), c => c.charCodeAt(0));
+          const url = URL.createObjectURL(new Blob([bytes], {type:'application/pdf'}));
+          if(win && !win.closed){ win.location.href = url; }
+          else { const a = document.createElement('a'); a.href = url; a.download = res.name || 'document.pdf'; document.body.appendChild(a); a.click(); a.remove(); }
+          if(msg) msg.textContent = '';
+        }catch(e){
+          if(win && !win.closed) win.close();
+          if(msg) msg.textContent = "Couldn't open that document. Check your connection and try again.";
+        }
+        btn.disabled = false; btn.textContent = 'Open';
+      };
+    });
+  }
+
+
+  init();
+})();
+</script>
+</body>
+</html>
