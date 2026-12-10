@@ -1339,8 +1339,8 @@
         ` : ''}
 
 
-        <button class="ghost-btn" id="toggleAddTask" style="margin-bottom:14px;">${state.showAddTask ? 'Cancel' : '+ Add task'}</button>
-        ${state.showAddTask ? renderMyTaskAddForm(manager) : ''}
+        ${manager ? `<button class="ghost-btn" id="toggleAddTask" style="margin-bottom:14px;">${state.showAddTask ? 'Cancel' : '+ Add task'}</button>
+        ${state.showAddTask ? renderMyTaskAddForm(manager) : ''}` : ''}
 
 
         ${mine.length === 0 ? `<div class="empty-state">Nothing assigned to you yet.</div>` : ''}
@@ -1397,11 +1397,11 @@
       ` : ''}
 
 
-      <button class="ghost-btn" id="toggleAddTask" style="margin-bottom:14px;">${state.showAddTask ? 'Cancel' : '+ Add task'}</button>
-      ${state.showAddTask ? renderAddTaskForm(cat, isCleaning) : ''}
+      ${manager ? `<button class="ghost-btn" id="toggleAddTask" style="margin-bottom:14px;">${state.showAddTask ? 'Cancel' : '+ Add task'}</button>
+      ${state.showAddTask ? renderAddTaskForm(cat, isCleaning) : ''}` : ''}
 
 
-      ${visible.length === 0 ? `<div class="empty-state">Nothing here yet. Add the first ${CATEGORY_UNIT[cat]} task above.</div>` : ''}
+      ${visible.length === 0 ? `<div class="empty-state">Nothing here yet.${manager ? ' Add the first ' + CATEGORY_UNIT[cat] + ' task above.' : ''}</div>` : ''}
       ${visible.map(t => renderTaskRow(t, manager, viewDateStr, isCleaning ? true : isToday)).join('')}
     `;
   }
@@ -1473,7 +1473,7 @@
 
   function renderTaskRow(task, manager, viewDateStr, editable){
     const doneRecord = isTaskDone(task, viewDateStr);
-    const canDelete = manager || task.createdBy === state.currentUser;
+    const canDelete = manager;
     const locked = !editable;
     return `
       <div class="task-row">
