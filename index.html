@@ -9,19 +9,23 @@
 <style>
   /* ALT Cranbourne brand: blue, black and white with a blue gradient */
   :root{
-    --charcoal:#060a17;
-    --panel:#0e1530;
-    --panel-2:#131c3d;
-    --track:#24305a;
-    --chalk:#f5f7ff;
-    --chalk-dim:#9aa6c8;
-    --signal:#4d86ff;
-    --signal-dim:#14275e;
-    --green:#4d86ff;
-    --green-dim:#14275e;
-    --steel:#3a4a80;
-    --grad:linear-gradient(135deg,#05070f 0%,#0b2a8a 55%,#1f6bff 100%);
-    --grad-soft:linear-gradient(135deg,#0b2a8a 0%,#1f6bff 100%);
+    --charcoal:#f3f5fa;
+    --panel:#ffffff;
+    --panel-2:#f1f4fa;
+    --track:#e2e8f0;
+    --chalk:#0f172a;
+    --chalk-dim:#64748b;
+    --signal:#1d4ed8;
+    --signal-dim:#e8efff;
+    --green:#1d4ed8;
+    --green-dim:#e8efff;
+    --steel:#cbd5e1;
+    --navy:#0b1f4b;
+    --red:#e11d2e;
+    --shadow:0 1px 2px rgba(15,23,42,.06),0 4px 14px rgba(15,23,42,.05);
+    --grad:linear-gradient(120deg,#081638 0%,#0f2a6b 45%,#1d4ed8 100%);
+    --grad-soft:linear-gradient(135deg,#2f6bff 0%,#1d4ed8 60%,#1739a8 100%);
+    --grad-red:linear-gradient(135deg,#ff4757 0%,#e11d2e 55%,#b3101f 100%);
   }
   *{box-sizing:border-box;}
   html,body{margin:0;padding:0;}
@@ -374,22 +378,67 @@
   #syncStatus.sync-error{background:#5a1d1d; border-color:#a33;}
 
   /* ---------- ALT gradient theme ---------- */
-  body{background:radial-gradient(900px 500px at 0% -10%, rgba(31,107,255,.28) 0%, transparent 60%), radial-gradient(700px 500px at 100% 0%, rgba(11,42,138,.35) 0%, transparent 60%), #060a17; background-attachment:fixed;}
+  body{background:linear-gradient(#eef2fb 0%, #f5f7fc 320px, #f3f5fa 100%); background-attachment:fixed;}
+  h1,h2,h3,.display{font-family:'Inter',sans-serif !important; font-weight:800; text-transform:none; letter-spacing:-.01em;}
+  .section-title{position:relative; padding-left:14px; font-size:20px;}
+  .section-title::before{content:''; position:absolute; left:0; top:3px; bottom:3px; width:4px; border-radius:4px; background:linear-gradient(180deg,#1d4ed8,#e11d2e);}
+  .topbar h1, .topbar .who b{color:#fff;}
+  .task-row, .scoreboard, .add-card, .login-card, .nm-card, .pr-mgr, .setup-list-item{box-shadow:var(--shadow);}
+  input, textarea, select{background:#fff !important; color:var(--chalk) !important; border:1px solid var(--track) !important;}
+  input:focus, textarea:focus, select:focus{outline:2px solid #bcd0ff !important;}
+  .tag{background:#eef2f8; color:#475569;}
+  .tag.done-by{background:#e3f6e9; color:#15803d;}
+  .tag.assign{background:#e8efff; color:#1d4ed8;}
   .topbar{background:var(--grad); border-bottom:0;}
   .topbar .who, .topbar .topbar-sub{color:rgba(255,255,255,.8);}
   .topbar .ghost-btn{color:#fff; border-color:rgba(255,255,255,.35);}
-  .tabs{background:rgba(9,14,34,.92); backdrop-filter:blur(6px); -webkit-backdrop-filter:blur(6px);}
+  .tabs{background:#fff; box-shadow:0 1px 0 var(--track);}
   .tab.active{background:var(--grad-soft); color:#fff; border:0;}
   .primary-btn{background:var(--grad-soft); color:#fff;}
   .pill.active{background:var(--grad-soft); color:#fff;}
   .name-tag.selected{background:var(--grad-soft); border-color:transparent; color:#fff;}
-  .login-card{background:linear-gradient(180deg,#121b3f 0%,#0b1230 100%); box-shadow:0 20px 60px rgba(0,0,0,.45);}
-  .scoreboard{background:linear-gradient(135deg,rgba(31,107,255,.22) 0%,rgba(14,21,48,.95) 70%);}
-  .score-bar-fill{background:linear-gradient(90deg,#0b2a8a,#1f6bff,#7fa8ff);}
+  .login-card{background:#fff; box-shadow:0 20px 50px rgba(15,23,42,.12);}
+  .scoreboard{background:#fff;}
+  .score-bar-fill{background:linear-gradient(90deg,#1d4ed8 0%,#5b4fd8 50%,#e11d2e 100%);}
   .check.done{background:var(--grad-soft); border-color:transparent; color:#fff;}
-  .alt-mark{flex-shrink:0; display:inline-flex; align-items:center; justify-content:center; width:38px; height:38px; border-radius:10px; background:#fff; color:#0b2a8a; font-family:'Montserrat',sans-serif; font-weight:800; font-size:12px; letter-spacing:.04em;}
+  .alt-mark{flex-shrink:0; display:inline-flex; align-items:center; justify-content:center; width:38px; height:38px; border-radius:10px; background:var(--grad-soft); color:#fff; font-family:'Inter',sans-serif; font-weight:800; font-size:12px; box-shadow:0 2px 8px rgba(29,78,216,.3); letter-spacing:.04em;}
   .topbar .alt-mark{width:32px; height:32px; font-size:11px;}
   .task-days{color:var(--chalk-dim);}
+  #syncStatus{background:#0f172a !important; color:#fff !important;}
+  .pr-alert{background:var(--grad-red); color:#fff; border-radius:12px; padding:14px 16px; margin-bottom:14px; box-shadow:0 10px 30px rgba(225,29,46,.25);}
+  .pr-title{font-family:'Inter',sans-serif; font-weight:800; margin-bottom:8px;}
+  .pr-row{display:flex; gap:10px; align-items:flex-start; background:rgba(0,0,0,.18); border-radius:10px; padding:10px 12px; margin-top:8px;}
+  .pr-name{font-weight:700;}
+  .pr-note{font-size:13.5px; margin-top:3px; white-space:pre-wrap;}
+  .pr-from{font-size:12px; opacity:.8; margin-top:3px;}
+  .pr-done{background:#fff; color:#e11d2e; font-weight:700; border-radius:8px; padding:9px 12px; white-space:nowrap;}
+  .pr-mgr{background:var(--panel); border:1px solid var(--track); border-radius:12px; padding:12px 14px; margin-bottom:16px;}
+  .pr-mgr-top{display:flex; justify-content:space-between; align-items:center; gap:10px; font-size:14px;}
+  .pr-list{margin-top:12px; border-top:1px solid var(--track); padding-top:8px;}
+  .pr-item{display:flex; justify-content:space-between; align-items:center; gap:8px; font-size:13.5px; padding:6px 0;}
+  .pr-item.done{opacity:.7;}
+  .red-actions{display:flex; flex-wrap:wrap; gap:8px; margin-top:12px;}
+  .red-btn{display:inline-flex; align-items:center; gap:4px; text-decoration:none; font-size:13.5px; font-weight:600; padding:9px 12px; border-radius:9px; background:var(--panel-2); color:var(--chalk); border:1px solid var(--track);}
+  .red-btn.primary{background:var(--grad-red); color:#fff; border:0;}
+  .nm-badge{display:inline-block; min-width:18px; padding:1px 6px; border-radius:10px; background:#ff4d6d; color:#fff; font-size:11px; margin-left:4px;}
+  .nm-alert{background:var(--grad); border-radius:12px; padding:14px 16px; margin-bottom:18px; color:#fff;}
+  .nm-alert-title{font-family:'Inter',sans-serif; font-weight:800; margin-bottom:6px;}
+  .nm-alert-row{font-size:13.5px; margin-top:4px;}
+  .nm-alert .ghost-btn{color:#fff; border-color:rgba(255,255,255,.4);}
+  .nm-alert .primary-btn{background:#fff; color:#0b2a8a;}
+  .nm-label{margin:4px 0 6px; font-size:12px; color:var(--chalk-dim); text-transform:uppercase; letter-spacing:.05em;}
+  .nm-card{background:var(--panel); border:1px solid var(--track); border-radius:12px; padding:14px 16px; margin-bottom:10px;}
+  .nm-head{display:flex; justify-content:space-between; gap:10px;}
+  .nm-name{font-weight:700; font-size:16px;}
+  .nm-meta{font-size:12.5px; color:var(--chalk-dim); margin-top:2px;}
+  .nm-pills{display:flex; flex-wrap:wrap; gap:6px; margin:10px 0 4px;}
+  .nm-pill{font-size:11.5px; padding:4px 9px; border-radius:20px; background:var(--panel-2); color:var(--chalk-dim);}
+  .nm-pill.ok{background:#e3f6e9; color:#15803d;}
+  .nm-pill.warn{background:#fdf1dc; color:#b45309;}
+  .nm-block{margin-top:10px; font-size:14px;}
+  .nm-block b{font-size:12px; text-transform:uppercase; letter-spacing:.05em; color:var(--chalk-dim);}
+  .nm-block p{margin:4px 0 0; white-space:pre-wrap;}
+  .nm-seen{margin-top:10px; font-size:12px; color:var(--chalk-dim);}
   .day-pick{display:flex; flex-wrap:wrap; gap:6px; margin:4px 0 10px;}
   .pin-row input{min-width:0;}
   .hours-table{display:block; overflow-x:auto; max-width:100%;}
@@ -412,12 +461,14 @@
 <script>
 (function(){
   const AC_MARK = '<span class="alt-mark">ALT</span>';
-  const KEYS = ['roster','tasks','completions','messages','hours','stock','masterPin','availability'];
+  const KEYS = ['roster','tasks','completions','messages','hours','stock','masterPin','availability','newmembers','priority'];
   let state = {
     roster: [],
     tasks: [],
     completions: [],
     messages: [],
+    newmembers: [],
+    priority: [],
     hours: [],
     stock: [],
     towels: [],
@@ -660,6 +711,12 @@
     dtd('pm', 'Empty bins, restock towels and wipes', WK),
     dtd('pm', 'Orange report: pull Recent Attendees (Mon to Wed) from Hapana Core', ['Wed']),
     dtd('pm', 'Check in with trial (Kickstarter) members', ['Tue','Thu']),
+    dt('am', 'Message 5 members after class', 'daily'),
+    dt('pm', 'Message 5 members after class', 'daily'),
+    dt('am', 'Message all trials after class', 'daily'),
+    dt('pm', 'Message all trials after class', 'daily'),
+    dt('am', 'Cleaning completed for this shift (see Cleaning tab)', 'daily'),
+    dt('pm', 'Cleaning completed for this shift (see Cleaning tab)', 'daily'),
     // ON SHIFT
     dt('ongoing', 'Greet members and make sure everyone is checked in', 'daily'),
     dt('ongoing', 'Re-rack weights and tidy the floor between classes', 'daily'),
@@ -694,6 +751,8 @@
     state.tasks = tasks;
     state.completions = completions;
     state.messages = messages;
+    state.newmembers = pick('newmembers', []);
+    state.priority = pick('priority', []);
     state.hours = hours;
     state.stock = stock;
     state.towels = towels;
@@ -1214,15 +1273,21 @@
         <button class="tab ${state.view==='duties'?'active':''}" data-view="duties">Shift Tasks</button>
         <button class="tab ${state.view==='mytasks'?'active':''}" data-view="mytasks">My Tasks</button>
         <button class="tab ${state.view==='cleaning'?'active':''}" data-view="cleaning">Cleaning</button>
+        <button class="tab ${state.view==='newmembers'?'active':''}" data-view="newmembers">New Members${unseenNewMembers().length ? ` <span class="nm-badge">${unseenNewMembers().length}</span>` : ''}</button>
+        <button class="tab ${state.view==='red'?'active':''}" data-view="red">Red Members${state.red && state.red.members ? ` <span class="nm-badge">${state.red.members.length}</span>` : ''}</button>
         <button class="tab ${state.view==='messages'?'active':''}" data-view="messages">Messages</button>
         <button class="tab ${state.view==='hours'?'active':''}" data-view="hours">Hours</button>
         <button class="tab ${state.view==='availability'?'active':''}" data-view="availability">Availability</button>
         <button class="tab ${state.view==='stock'?'active':''}" data-view="stock">Stock</button>
       </div>
       <div class="content">
+        ${!state.previewMode ? renderPriority() : ''}
+        ${!state.previewMode && state.view!=='newmembers' ? renderNewMemberAlert() : ''}
         ${state.view==='duties' ? renderTaskBoard('duties') : ''}
         ${state.view==='mytasks' ? renderTaskBoard('mine') : ''}
         ${state.view==='cleaning' ? renderTaskBoard('cleaning') : ''}
+        ${state.view==='newmembers' ? renderNewMembers() : ''}
+        ${state.view==='red' ? renderRed() : ''}
         ${state.view==='messages' ? renderMessages() : ''}
         ${state.view==='hours' ? renderHours() : ''}
         ${state.view==='availability' ? renderAvailability() : ''}
@@ -1235,6 +1300,8 @@
   function attachShellHandlers(){
     document.getElementById('logoutBtn').onclick = () => {
       state.currentUser = null;
+      state.view = 'duties';
+      state.showPriorityForm = false;
       state.previewMode = false;
       state.forceChangePin = false;
       render();
@@ -1253,9 +1320,272 @@
     if(state.view === 'mytasks') attachTaskBoardHandlers('mine');
     if(state.view === 'cleaning') attachTaskBoardHandlers('cleaning');
     if(state.view === 'messages') attachMessageHandlers();
+    attachNewMemberHandlers();
+    if(state.view === 'red') attachRedHandlers();
+    attachPriorityHandlers();
     if(state.view === 'hours') attachHoursHandlers();
     if(state.view === 'stock') attachStockHandlers();
     if(state.view === 'availability') attachAvailabilityHandlers();
+  }
+
+
+  // ---------------- RED MEMBERS (live from the attendance tracker) ----------------
+  async function loadRed(){
+    try{
+      const res = await api({ action: 'red' });
+      if(res && res.ok){ state.red = { members: res.members || [], asOf: res.asOf || '', loadedAt: Date.now() }; }
+      else state.red = Object.assign({}, state.red || {}, { error: true });
+    }catch(e){ state.red = Object.assign({}, state.red || {}, { error: true }); }
+    if(state.view === 'red' || state.loaded) render();
+  }
+  function telHref(m){ return String(m || '').replace(/[^0-9+]/g, ''); }
+  function renderRed(){
+    const r = state.red;
+    if(!r || (!r.members && !r.error)) return `<h2 class="section-title">Red Members</h2><div class="empty-state">Loading the red list…</div>`;
+    if(r.error && !r.members) return `<h2 class="section-title">Red Members</h2><div class="empty-state">Couldn't load the red list. <button class="link-btn" id="redRetry">Try again</button></div>`;
+    const list = [...r.members].sort((a,b) => Number(b.daysAway||0) - Number(a.daysAway||0));
+    return `
+      <h2 class="section-title">Red Members</h2>
+      <p class="handbook-intro">Members away 7+ days, straight from the attendance tracker${r.asOf ? ` (updated ${esc(r.asOf)})` : ''}. Reach out, then log what you did so everyone can see it.<br><b>Keep it gentle:</b> no "we haven't seen you in a while". Life gets busy.</p>
+      <div style="margin-bottom:12px;"><button class="ghost-btn" id="redRefresh">↻ Refresh list</button></div>
+      ${list.length ? list.map(m => {
+        const tel = telHref(m.mobile);
+        const open = state.redOpen === m.key;
+        const last = (m.notes || [])[0];
+        return `<div class="nm-card">
+          <div class="nm-head">
+            <div style="min-width:0;"><div class="nm-name">${esc(m.name)}</div>
+            <div class="nm-meta">${esc(m.daysAway)} days away · last visit ${esc(m.lastVisit)}${m.membership ? ' · ' + esc(m.membership) : ''}</div></div>
+            <span class="nm-pill warn" style="white-space:nowrap; align-self:flex-start;">${(m.notes||[]).length ? (m.notes.length + ' note' + (m.notes.length>1?'s':'')) : 'Not contacted'}</span>
+          </div>
+          <div class="red-actions">
+            ${tel ? `<a class="red-btn" href="sms:${esc(tel)}">💬 Text</a><a class="red-btn" href="tel:${esc(tel)}">📞 Call</a>` : ''}
+            ${m.email ? `<a class="red-btn" href="mailto:${esc(m.email)}">✉️ Email</a>` : ''}
+            <button class="red-btn primary" data-red-open="${esc(m.key)}">${open ? 'Close' : '📝 Log contact'}</button>
+          </div>
+          ${last && !open ? `<div class="nm-seen">Last: ${esc(last.at)} · ${esc(last.what)} by ${esc(last.by || last.initials)}${last.note ? ' · ' + esc(last.note) : ''}</div>` : ''}
+          ${open ? `
+            <div style="margin-top:12px;">
+              <div class="pill-group" style="display:inline-flex; flex-wrap:wrap; margin-bottom:8px;">
+                ${['Text sent','Called','Chat in person','Email sent'].map(w => `<button class="pill ${state.redWhat===w?'active':''}" data-red-what="${w}">${w}</button>`).join('')}
+              </div>
+              <textarea id="redNote" rows="2" placeholder="Note, e.g. Sent a check in text, said she's been sick, back next week" style="width:100%; margin-bottom:8px;"></textarea>
+              <button class="primary-btn" data-red-save="${esc(m.key)}">Save note</button>
+              <div class="error-text" id="redMsg"></div>
+              ${(m.notes||[]).length ? `<div class="nm-block"><b>History</b>${m.notes.map(n => `<p>• ${esc(n.at)} · ${esc(n.what)} · ${esc(n.by || n.initials)}${n.note ? ': ' + esc(n.note) : ''}</p>`).join('')}</div>` : ''}
+            </div>` : ''}
+        </div>`;
+      }).join('') : `<div class="empty-state">No red members right now 🎉</div>`}
+    `;
+  }
+  function attachRedHandlers(){
+    if(!state.red || (!state.red.members && !state.red.error) || (state.red.loadedAt && Date.now() - state.red.loadedAt > 120000)){
+      if(!state.redLoading){ state.redLoading = true; loadRed().finally(() => { state.redLoading = false; }); }
+    }
+    const retry = document.getElementById('redRetry'); if(retry) retry.onclick = () => { state.red = null; render(); };
+    const ref = document.getElementById('redRefresh'); if(ref) ref.onclick = () => { ref.textContent = 'Refreshing…'; loadRed(); };
+    document.querySelectorAll('[data-red-open]').forEach(b => b.onclick = () => { state.redOpen = state.redOpen === b.dataset.redOpen ? null : b.dataset.redOpen; state.redWhat = 'Text sent'; render(); });
+    document.querySelectorAll('[data-red-what]').forEach(b => b.onclick = () => { state.redWhat = b.dataset.redWhat; document.querySelectorAll('[data-red-what]').forEach(x => x.classList.toggle('active', x === b)); });
+    document.querySelectorAll('[data-red-save]').forEach(b => b.onclick = async () => {
+      const m = state.red.members.find(x => x.key === b.dataset.redSave);
+      const note = document.getElementById('redNote').value.trim();
+      const msg = document.getElementById('redMsg');
+      b.disabled = true; b.textContent = 'Saving…';
+      try{
+        const res = await api({ action: 'redNote', key: m.key, name: m.name, what: state.redWhat || 'Text sent', note, by: state.currentUser });
+        if(!res.ok) throw new Error(res.error || 'save');
+        m.notes = [{ at: 'just now', what: state.redWhat || 'Text sent', note, by: state.currentUser }].concat(m.notes || []);
+        state.messages.push({ id: uid(), from: 'system', text: `${state.currentUser} logged contact with ${m.name} (red): ${state.redWhat || 'Text sent'}`, timestamp: Date.now(), display: nowTime() });
+        saveKey('messages', state.messages);
+        state.redOpen = null; render();
+      }catch(e){ b.disabled = false; b.textContent = 'Save note'; msg.textContent = "Couldn't save, check your connection and try again."; }
+    });
+  }
+
+
+  // ---------------- PRIORITY ACTIONS ----------------
+  function myOpenPriority(){
+    return (state.priority || []).filter(p => !p.doneBy && (p.assignedTo === 'anyone' || p.assignedTo === state.currentUser));
+  }
+  function renderPriority(){
+    const manager = isManagerUser(state.currentUser);
+    const mine = myOpenPriority();
+    const allOpen = (state.priority || []).filter(p => !p.doneBy);
+    const recentDone = (state.priority || []).filter(p => p.doneBy).sort((a,b) => (b.doneAt||0) - (a.doneAt||0)).slice(0, 5);
+    let html = '';
+    if(mine.length){
+      html += `<div class="pr-alert">
+        <div class="pr-title">🔥 Priority action${mine.length>1?'s':''} for you</div>
+        ${mine.map(p => `<div class="pr-row">
+          <div style="flex:1; min-width:0;"><div class="pr-name">${esc(p.title)}</div>
+          ${p.note ? `<div class="pr-note">${esc(p.note)}</div>` : ''}
+          <div class="pr-from">From ${esc(p.by)}${p.assignedTo==='anyone' ? ' · for anyone on shift' : ''}</div></div>
+          <button class="pr-done" data-pr-done="${p.id}">Done ✓</button>
+        </div>`).join('')}
+      </div>`;
+    }
+    if(manager){
+      html += `<div class="pr-mgr">
+        <div class="pr-mgr-top"><span><b>Priority actions</b> · ${allOpen.length} open</span>
+        <button class="ghost-btn" id="prToggle">${state.showPriorityForm ? 'Close' : '+ Add priority'}</button></div>
+        ${state.showPriorityForm ? `
+          <div style="margin-top:12px;">
+            <input type="text" id="prTitle" placeholder="What needs doing? e.g. Call Jess about her membership" style="width:100%; margin-bottom:8px;">
+            <textarea id="prNote" rows="2" placeholder="Details (optional)" style="width:100%; margin-bottom:8px;"></textarea>
+            <div style="display:flex; gap:8px; flex-wrap:wrap;">
+              <select id="prWho" style="flex:1; min-width:140px;">
+                <option value="anyone">Anyone on shift</option>
+                ${state.roster.map(r => `<option value="${esc(r.name)}">${esc(r.name)}</option>`).join('')}
+              </select>
+              <button class="primary-btn" id="prAdd">Send priority</button>
+            </div>
+            <div class="error-text" id="prMsg"></div>
+          </div>` : ''}
+        ${state.showPriorityForm && (allOpen.length || recentDone.length) ? `<div class="pr-list">
+          ${allOpen.map(p => `<div class="pr-item"><span>⏳ ${esc(p.title)} <span class="pr-from">· ${p.assignedTo==='anyone'?'Anyone':esc(p.assignedTo)}</span></span><button class="task-del" data-pr-del="${p.id}" title="Remove">✕</button></div>`).join('')}
+          ${recentDone.map(p => `<div class="pr-item done"><span>✅ ${esc(p.title)} <span class="pr-from">· done by ${esc(p.doneBy)} ${esc(p.doneDisplay||'')}</span></span><button class="task-del" data-pr-del="${p.id}" title="Remove">✕</button></div>`).join('')}
+        </div>` : ''}
+      </div>`;
+    }
+    return html;
+  }
+  function attachPriorityHandlers(){
+    document.querySelectorAll('[data-pr-done]').forEach(b => b.onclick = async () => {
+      const p = state.priority.find(x => x.id === b.dataset.prDone);
+      if(!p) return;
+      state.priority = state.priority.map(x => x.id === p.id ? Object.assign({}, x, { doneBy: state.currentUser, doneAt: Date.now(), doneDisplay: nowTime() }) : x);
+      render();
+      await saveKey('priority', state.priority);
+      state.messages.push({ id: uid(), from: 'system', text: `${state.currentUser} completed priority: ${p.title}`, timestamp: Date.now(), display: nowTime() });
+      saveKey('messages', state.messages);
+    });
+    const tog = document.getElementById('prToggle');
+    if(tog) tog.onclick = () => { state.showPriorityForm = !state.showPriorityForm; render(); };
+    const add = document.getElementById('prAdd');
+    if(add) add.onclick = async () => {
+      const title = document.getElementById('prTitle').value.trim();
+      if(!title){ document.getElementById('prMsg').textContent = 'Type the priority action first.'; return; }
+      const item = { id: uid(), title, note: document.getElementById('prNote').value.trim(), assignedTo: document.getElementById('prWho').value, by: state.currentUser, createdAt: Date.now() };
+      state.priority = (state.priority || []).concat([item]);
+      const ok = await saveKey('priority', state.priority);
+      if(!ok){ state.priority = state.priority.filter(x => x.id !== item.id); document.getElementById('prMsg').textContent = "Couldn't save, check your connection and try again."; return; }
+      render();
+    };
+    document.querySelectorAll('[data-pr-del]').forEach(b => b.onclick = async () => {
+      state.priority = state.priority.filter(x => x.id !== b.dataset.prDel);
+      await saveKey('priority', state.priority);
+      render();
+    });
+  }
+
+
+  // ---------------- NEW MEMBERS ----------------
+  function unseenNewMembers(){
+    if(!state.currentUser || state.previewMode) return [];
+    return (state.newmembers || []).filter(n => !(n.seenBy || []).includes(state.currentUser));
+  }
+  function nmCard(n, manager){
+    const pre = n.preEx === 'yes' ? '<span class="nm-pill ok">Pre exercise form filed</span>' : '<span class="nm-pill warn">Pre exercise form NOT filed</span>';
+    const med = (n.medical || '').trim();
+    return `
+      <div class="nm-card">
+        <div class="nm-head">
+          <div><div class="nm-name">${esc(n.name)}</div>
+          <div class="nm-meta">First session ${esc(n.date || '')} · added by ${esc(n.by || '')}</div></div>
+          ${manager ? `<button class="task-del" data-nm-del="${n.id}" title="Remove">✕</button>` : ''}
+        </div>
+        <div class="nm-pills">${pre}${med ? '<span class="nm-pill warn">Medical / injury noted</span>' : '<span class="nm-pill">No medical / injuries</span>'}</div>
+        ${med ? `<div class="nm-block"><b>Medical / injuries</b><p>${esc(med)}</p></div>` : ''}
+        ${n.notes ? `<div class="nm-block"><b>How they went</b><p>${esc(n.notes)}</p></div>` : ''}
+        <div class="nm-seen">Seen by: ${esc((n.seenBy || []).join(', ') || 'no one yet')}</div>
+      </div>`;
+  }
+  function renderNewMemberAlert(){
+    const list = unseenNewMembers();
+    if(!list.length) return '';
+    return `
+      <div class="nm-alert">
+        <div class="nm-alert-title">🆕 ${list.length} new member update${list.length>1?'s':''} for you</div>
+        ${list.map(n => `<div class="nm-alert-row"><b>${esc(n.name)}</b> · ${n.preEx==='yes'?'pre exercise filed':'<span style="color:#ffb4b4">pre exercise NOT filed</span>'}${(n.medical||'').trim()?' · <span style="color:#ffd27a">medical / injury noted</span>':''}</div>`).join('')}
+        <div style="display:flex; gap:8px; margin-top:10px; flex-wrap:wrap;">
+          <button class="primary-btn" id="nmViewBtn">View details</button>
+          <button class="ghost-btn" id="nmSeenBtn">Got it</button>
+        </div>
+      </div>`;
+  }
+  function renderNewMembers(){
+    const manager = isManagerUser(state.currentUser);
+    const list = [...(state.newmembers || [])].sort((a,b) => (b.createdAt||0) - (a.createdAt||0));
+    return `
+      <h2 class="section-title">New Members</h2>
+      <p class="handbook-intro">Coaches: log every new member after their first session. Everyone gets a notice next time they sign in.</p>
+      <div class="add-card">
+        <div class="field-row">
+          <input type="text" id="nmName" placeholder="Member name" style="flex:2; min-width:0;">
+          <input type="date" id="nmDate" value="${esc(todayISODate())}" style="flex:1; min-width:0;">
+        </div>
+        <p class="nm-label">Pre exercise form filed?</p>
+        <div class="pill-group" style="margin-bottom:12px; display:inline-flex;">
+          <button class="pill ${state.nmPre==='yes'?'active':''}" data-nm-pre="yes">Yes</button>
+          <button class="pill ${state.nmPre==='no'?'active':''}" data-nm-pre="no">No</button>
+        </div>
+        <p class="nm-label">Any medical / injuries?</p>
+        <textarea id="nmMedical" rows="2" placeholder="Leave blank if none" style="width:100%; margin-bottom:10px;"></textarea>
+        <p class="nm-label">How did they go in their first session?</p>
+        <textarea id="nmNotes" rows="3" placeholder="Notes" style="width:100%; margin-bottom:12px;"></textarea>
+        <button class="primary-btn" id="nmAddBtn">Save and notify coaches</button>
+        <div class="error-text" id="nmMsg"></div>
+      </div>
+      ${list.length ? list.map(n => nmCard(n, manager)).join('') : `<div class="empty-state">No new members logged yet.</div>`}
+    `;
+  }
+  async function markNewMembersSeen(){
+    const me = state.currentUser;
+    let changed = false;
+    state.newmembers = (state.newmembers || []).map(n => {
+      if((n.seenBy || []).includes(me)) return n;
+      changed = true;
+      return Object.assign({}, n, { seenBy: (n.seenBy || []).concat([me]) });
+    });
+    if(changed) await saveKey('newmembers', state.newmembers);
+  }
+  function attachNewMemberHandlers(){
+    const seen = document.getElementById('nmSeenBtn');
+    if(seen) seen.onclick = async () => { await markNewMembersSeen(); render(); };
+    const view = document.getElementById('nmViewBtn');
+    if(view) view.onclick = () => { state.view = 'newmembers'; render(); };
+    if(state.view !== 'newmembers') return;
+    if(unseenNewMembers().length) markNewMembersSeen().then(() => render());
+    document.querySelectorAll('[data-nm-pre]').forEach(b => b.onclick = () => {
+      state.nmPre = b.dataset.nmPre;
+      document.querySelectorAll('[data-nm-pre]').forEach(x => x.classList.toggle('active', x === b));
+    });
+    const add = document.getElementById('nmAddBtn');
+    if(add) add.onclick = async () => {
+      const name = document.getElementById('nmName').value.trim();
+      const msg = document.getElementById('nmMsg');
+      if(!name){ msg.textContent = 'Add the member\'s name.'; return; }
+      if(!state.nmPre){ msg.textContent = 'Tick Yes or No for the pre exercise form.'; return; }
+      const entry = {
+        id: uid(), name, date: document.getElementById('nmDate').value,
+        preEx: state.nmPre, medical: document.getElementById('nmMedical').value.trim(),
+        notes: document.getElementById('nmNotes').value.trim(),
+        by: state.currentUser, createdAt: Date.now(), seenBy: [state.currentUser]
+      };
+      state.newmembers = (state.newmembers || []).concat([entry]);
+      const ok = await saveKey('newmembers', state.newmembers);
+      if(!ok){ state.newmembers = state.newmembers.filter(x => x.id !== entry.id); msg.textContent = "Couldn't save, check your connection and try again."; return; }
+      state.messages.push({ id: uid(), from: 'system', text: `${state.currentUser} logged a new member: ${name}`, timestamp: Date.now(), display: nowTime() });
+      saveKey('messages', state.messages);
+      state.nmPre = null;
+      render();
+    };
+    document.querySelectorAll('[data-nm-del]').forEach(b => b.onclick = async () => {
+      if(!confirm('Remove this new member entry?')) return;
+      state.newmembers = state.newmembers.filter(x => x.id !== b.dataset.nmDel);
+      await saveKey('newmembers', state.newmembers);
+      render();
+    });
   }
 
 
