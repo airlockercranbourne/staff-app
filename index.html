@@ -997,6 +997,7 @@
               <input type="password" id="pinInput" placeholder="••••" inputmode="numeric" maxlength="6" value="${esc(state.pinInput)}" autofocus>
               <button class="primary-btn" id="submitPinBtn">Enter</button>
             </div>
+            ${(state.roster.find(r => r.name === state.loginSelected) || {}).mustChangePin ? `<p class="subline" style="margin-top:10px;">First time signing in? Enter the starting PIN <b>${esc(state.masterPin)}</b>, then you'll pick your own.</p>` : ''}
           ` : ''}
           <div class="error-text">${esc(state.loginError)}</div>
           <div style="margin-top:10px; text-align:right;">
@@ -1187,7 +1188,7 @@
       }
       render();
     }else{
-      state.loginError = 'Wrong PIN — try again.';
+      state.loginError = (person && person.mustChangePin) ? `You haven't set your own PIN yet. Use the starting PIN ${state.masterPin} this time, then pick your own.` : 'Wrong PIN, try again.';
       render();
     }
   }
