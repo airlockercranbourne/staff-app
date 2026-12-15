@@ -420,6 +420,12 @@
   .red-actions{display:flex; flex-wrap:wrap; gap:8px; margin-top:12px;}
   .red-btn{display:inline-flex; align-items:center; gap:4px; text-decoration:none; font-size:13.5px; font-weight:600; padding:9px 12px; border-radius:9px; background:var(--panel-2); color:var(--chalk); border:1px solid var(--track);}
   .red-btn.primary{background:var(--grad-red); color:#fff; border:0;}
+  .clean-group{font-size:15px; margin:18px 0 8px; color:var(--navy);}
+  .clean-list .tag:not(.done-by){display:none;}
+  .clean-list .task-row{padding:10px 12px; margin-bottom:6px;}
+  .clean-list .task-meta:empty{display:none;}
+  .clean-quote{margin:18px 0 6px; font-style:italic; color:var(--chalk-dim); text-align:center;}
+  .sched-time{font-size:12.5px; font-weight:700; color:var(--signal); text-transform:uppercase; letter-spacing:.03em; margin-bottom:2px;}
   .nm-badge{display:inline-block; min-width:18px; padding:1px 6px; border-radius:10px; background:#ff4d6d; color:#fff; font-size:11px; margin-left:4px;}
   .nm-alert{background:var(--grad); border-radius:12px; padding:14px 16px; margin-bottom:18px; color:#fff;}
   .nm-alert-title{font-family:'Inter',sans-serif; font-weight:800; margin-bottom:6px;}
@@ -997,7 +1003,6 @@
               <input type="password" id="pinInput" placeholder="••••" inputmode="numeric" maxlength="6" value="${esc(state.pinInput)}" autofocus>
               <button class="primary-btn" id="submitPinBtn">Enter</button>
             </div>
-            ${(state.roster.find(r => r.name === state.loginSelected) || {}).mustChangePin ? `<p class="subline" style="margin-top:10px;">First time signing in? Enter the starting PIN <b>${esc(state.masterPin)}</b>, then you'll pick your own.</p>` : ''}
           ` : ''}
           <div class="error-text">${esc(state.loginError)}</div>
           <div style="margin-top:10px; text-align:right;">
@@ -1188,7 +1193,7 @@
       }
       render();
     }else{
-      state.loginError = (person && person.mustChangePin) ? `You haven't set your own PIN yet. Use the starting PIN ${state.masterPin} this time, then pick your own.` : 'Wrong PIN, try again.';
+      state.loginError = 'Wrong PIN — try again.';
       render();
     }
   }
@@ -1272,7 +1277,7 @@
       ${state.previewMode ? `<div class="preview-banner">You're previewing with sample tasks — nothing here is saved to a real profile. <button class="link-btn" id="previewSetupBtn">Set up your team →</button></div>` : ''}
       <div class="tabs">
         <button class="tab ${state.view==='duties'?'active':''}" data-view="duties">Shift Tasks</button>
-        <button class="tab ${state.view==='mytasks'?'active':''}" data-view="mytasks">My Tasks</button>
+        <button class="tab ${state.view==='mytasks'?'active':''}" data-view="mytasks">My Day</button>
         <button class="tab ${state.view==='cleaning'?'active':''}" data-view="cleaning">Cleaning</button>
         <button class="tab ${state.view==='newmembers'?'active':''}" data-view="newmembers">New Members${unseenNewMembers().length ? ` <span class="nm-badge">${unseenNewMembers().length}</span>` : ''}</button>
         <button class="tab ${state.view==='red'?'active':''}" data-view="red">Red Members${state.red && state.red.members ? ` <span class="nm-badge">${state.red.members.length}</span>` : ''}</button>
@@ -1318,7 +1323,7 @@
       t.onclick = () => { state.view = t.dataset.view; render(); };
     });
     if(state.view === 'duties') attachTaskBoardHandlers('duties');
-    if(state.view === 'mytasks') attachTaskBoardHandlers('mine');
+    if(state.view === 'mytasks'){ attachTaskBoardHandlers('mine'); attachMyDayHandlers(); }
     if(state.view === 'cleaning') attachTaskBoardHandlers('cleaning');
     if(state.view === 'messages') attachMessageHandlers();
     attachNewMemberHandlers();
@@ -1648,13 +1653,13 @@
   function renderTaskBoard(scope){
     if(scope === 'mine'){
       const manager = isManagerUser(state.currentUser);
-      const mine = state.tasks.filter(t => t.assignedTo === state.currentUser);
+      const mine = state.tasks.filter(t => t.assignedTo === state.currentUser && t.category !== 'schedule');
       const doneCount = mine.filter(t => isTaskDone(t)).length;
       const total = mine.length;
       const pct = total ? Math.round((doneCount/total)*100) : 0;
 
 
-      return `
+      return renderMyDay(manager) + `
         <h2 class="section-title">My Tasks</h2>
         ${total > 0 ? `
           <div class="scoreboard">
@@ -1683,7 +1688,8 @@
     const isCleaning = scope === 'cleaning';
     const cat = isCleaning ? 'cleaning' : state.boardCategory;
     const catTasks = state.tasks.filter(t => t.category === cat);
-    const visible = isCleaning ? catTasks : catTasks.filter(t => !t.days || !t.days.length || t.days.indexOf(MON_DOW_NAMES[state.taskSelectedDow]) > -1);
+    const dowName = isCleaning ? MON_DOW_NAMES[todayDowMonIndex()] : MON_DOW_NAMES[state.taskSelectedDow];
+    const visible = catTasks.filter(t => !t.days || !t.days.length || t.days.indexOf(dowName) > -1);
     const manager = isManagerUser(state.currentUser);
 
 
@@ -1699,7 +1705,7 @@
     const doneCount = visible.filter(t => isTaskDone(t, viewDateStr)).length;
     const total = visible.length;
     const pct = total ? Math.round((doneCount/total)*100) : 0;
-    const periodLabel = isCleaning ? 'this week' : (isToday ? 'today' : selectedDate.toLocaleDateString([], {weekday:'short', month:'short', day:'numeric'}));
+    const periodLabel = isCleaning ? 'today' : (isToday ? 'today' : selectedDate.toLocaleDateString([], {weekday:'short', month:'short', day:'numeric'}));
     const title = scope==='duties' ? 'Shift Tasks' : 'Cleaning';
 
 
@@ -1733,10 +1739,93 @@
 
 
       ${visible.length === 0 ? `<div class="empty-state">Nothing here yet.${manager ? ' Add the first ' + CATEGORY_UNIT[cat] + ' task above.' : ''}</div>` : ''}
-      ${visible.map(t => renderTaskRow(t, manager, viewDateStr, isCleaning ? true : isToday)).join('')}
+      ${isCleaning ? renderCleaningGroups(visible, manager) : visible.map(t => renderTaskRow(t, manager, viewDateStr, isToday)).join('')}
     `;
   }
 
+
+  function renderCleaningGroups(list, manager){
+    const order = [];
+    list.forEach(t => { const g = t.group || 'Other'; if(order.indexOf(g) < 0) order.push(g); });
+    return `<p class="handbook-intro">To be completed at the end of each shift. Ticks reset every day.</p><div class="clean-list">` +
+      order.map(g => `<h3 class="clean-group">${esc(g)}</h3>` + list.filter(t => (t.group || 'Other') === g).map(t => renderTaskRow(t, manager, null, true)).join('')).join('') +
+      `</div><p class="clean-quote">💙 Have each other's backs. Leave the studio how you would love to walk into it.</p>`;
+  }
+
+  // ---------------- MY DAY (personal time blocks) ----------------
+  function schedPeople(){
+    const names = [];
+    state.tasks.forEach(t => { if(t.category === 'schedule' && names.indexOf(t.assignedTo) < 0) names.push(t.assignedTo); });
+    return names;
+  }
+  function renderMyDay(manager){
+    const people = schedPeople();
+    const who = state.schedFor || state.currentUser;
+    const dow = state.schedDow === undefined ? todayDowMonIndex() : state.schedDow;
+    const dayName = MON_DOW_NAMES[dow];
+    const isToday = dow === todayDowMonIndex();
+    const all = state.tasks.filter(t => t.category === 'schedule' && t.assignedTo === who && (t.days || []).indexOf(dayName) > -1).sort((a,b) => (a.order||0) - (b.order||0));
+    const header = all.find(t => t.isHeader);
+    const blocks = all.filter(t => !t.isHeader);
+    if(!manager && !people.includes(state.currentUser)) return '';
+    const canTick = isToday && (who === state.currentUser || manager);
+    const done = blocks.filter(t => isTaskDone(t)).length;
+    const DAY_FULL = {Mon:'Monday',Tue:'Tuesday',Wed:'Wednesday',Thu:'Thursday',Fri:'Friday',Sat:'Saturday',Sun:'Sunday'};
+    return `
+      <h2 class="section-title">${who === state.currentUser ? 'My Day' : esc(who) + "'s Day"}</h2>
+      ${manager ? `<div class="pill-group" style="margin-bottom:10px; display:inline-flex; flex-wrap:wrap;">
+        ${[state.currentUser].concat(people.filter(p => p !== state.currentUser)).map(p => `<button class="pill ${p===who?'active':''}" data-sched-who="${esc(p)}">${esc(p)}</button>`).join('')}
+      </div>` : ''}
+      <div class="week-day-grid" style="margin-bottom:12px;">${MON_DOW_NAMES.map((d,i) => `<button class="week-day-btn ${i===dow?'active':''} ${i===todayDowMonIndex()?'is-today':''}" data-sched-dow="${i}"><span class="wd-name">${d}</span></button>`).join('')}</div>
+      ${blocks.length ? `
+        <div class="scoreboard">
+          <div><div class="score-num">${done}/${blocks.length}</div><div class="score-label">${DAY_FULL[dayName]}${header ? ' · ' + esc(header.title) : ''}</div></div>
+          <div class="score-bar-wrap"><div class="score-label">${isToday ? 'today' : 'view only'}</div><div class="score-bar-track"><div class="score-bar-fill" style="width:${Math.round(done/blocks.length*100)}%"></div></div></div>
+        </div>
+        ${blocks.map(t => {
+          const d = isTaskDone(t);
+          return `<div class="task-row sched-row">
+            <button class="check ${d?'done':''} ${canTick?'':'locked'}" data-toggle-task="${t.id}" ${canTick?'':'disabled'}>${d?'✓':''}</button>
+            <div class="task-body">
+              <div class="sched-time">${esc(t.time || '')}</div>
+              <div class="task-title ${d?'done':''}">${esc(t.title)}</div>
+              ${d ? `<div class="task-meta"><span class="tag done-by">Done by ${esc(d.completedBy)} · ${esc(d.completedAt)}</span></div>` : ''}
+            </div>
+            ${manager ? `<button class="task-del" data-delete-task="${t.id}" title="Remove block">✕</button>` : ''}
+          </div>`;
+        }).join('')}` : `<div class="empty-state">No schedule for ${esc(who)} on ${DAY_FULL[dayName]}.</div>`}
+      ${manager ? `
+        <button class="ghost-btn" id="toggleSchedAdd" style="margin:6px 0 14px;">${state.showSchedAdd ? 'Cancel' : '+ Add time block'}</button>
+        ${state.showSchedAdd ? `<div class="add-card">
+          <div class="field-row">
+            <select id="schedWho" style="flex:1; min-width:0;">${state.roster.map(r => `<option ${r.name===who?'selected':''}>${esc(r.name)}</option>`).join('')}</select>
+            <input type="text" id="schedTime" placeholder="Time, e.g. 1:00 to 1:30pm" style="flex:1; min-width:0;">
+          </div>
+          <input type="text" id="schedTitle" placeholder="What to do, e.g. Leads: call, text, email" style="width:100%; margin-bottom:8px;">
+          <div class="day-pick">${MON_DOW_NAMES.map(d => `<label><input type="checkbox" class="sched-day" value="${d}" ${d===dayName?'checked':''}> ${d}</label>`).join('')}</div>
+          <button class="primary-btn" id="schedAddBtn">Add block</button>
+          <div class="error-text" id="schedMsg"></div>
+        </div>` : ''}` : ''}
+      <div style="height:18px;"></div>
+    `;
+  }
+  function attachMyDayHandlers(){
+    document.querySelectorAll('[data-sched-who]').forEach(b => b.onclick = () => { state.schedFor = b.dataset.schedWho; render(); });
+    document.querySelectorAll('[data-sched-dow]').forEach(b => b.onclick = () => { state.schedDow = Number(b.dataset.schedDow); render(); });
+    const tog = document.getElementById('toggleSchedAdd'); if(tog) tog.onclick = () => { state.showSchedAdd = !state.showSchedAdd; render(); };
+    const add = document.getElementById('schedAddBtn');
+    if(add) add.onclick = async () => {
+      const title = document.getElementById('schedTitle').value.trim();
+      const time = document.getElementById('schedTime').value.trim();
+      const who = document.getElementById('schedWho').value;
+      const days = Array.from(document.querySelectorAll('.sched-day:checked')).map(x => x.value);
+      if(!title || !days.length){ document.getElementById('schedMsg').textContent = 'Add what to do and tick at least one day.'; return; }
+      const mins = (s) => { const first = String(s).split(/to/i)[0]; const m = first.match(/(\d{1,2})(?::(\d{2}))?/); if(!m) return 9999; let h = Number(m[1]) % 12; const ap = ((first.match(/am|pm/i) || String(s).match(/am|pm/i) || [''])[0]).toLowerCase(); if(ap === 'pm') h += 12; return h*60 + Number(m[2]||0); };
+      state.tasks.push({ id: uid(), title, time, category: 'schedule', assignedTo: who, days, order: mins(time), recurring: true, frequency: 'daily', createdBy: state.currentUser, createdAt: todayStr() });
+      await saveKey('tasks', state.tasks);
+      state.showSchedAdd = false; state.schedFor = who; render();
+    };
+  }
 
   function renderMyTaskAddForm(manager){
     return `
@@ -1752,7 +1841,7 @@
             <option value="cleaning">Cleaning</option>
           </select>
         </div>
-        <label class="checkbox-line"><input type="checkbox" id="myTaskRecurring" checked> Repeats (daily, or weekly for Cleaning)</label>
+        <label class="checkbox-line"><input type="checkbox" id="myTaskRecurring" checked> Repeats every day</label>
         ${manager ? `
           <p style="margin:14px 0 8px; font-size:12px; color:var(--chalk-dim); text-transform:uppercase; letter-spacing:.05em;">Assign to</p>
           <div class="assign-grid">
@@ -1793,7 +1882,7 @@
         </div>
         ${isCleaning ? '' : `<p style="margin:10px 0 4px; font-size:12px; color:var(--chalk-dim); text-transform:uppercase; letter-spacing:.05em;">Which days? (leave all unticked for every day)</p>
         <div class="day-pick">${MON_DOW_NAMES.map(d => `<label><input type="checkbox" class="new-task-day" value="${d}"> ${d}</label>`).join('')}</div>`}
-        <label class="checkbox-line"><input type="checkbox" id="newTaskRecurring" checked> ${isCleaning ? 'Repeats every week' : 'Repeats each week on those days'}</label>
+        <label class="checkbox-line"><input type="checkbox" id="newTaskRecurring" checked> ${isCleaning ? 'Repeats every day' : 'Repeats each week on those days'}</label>
         <div style="margin-top:12px;">
           <button class="primary-btn" id="createTaskBtn">Add to board</button>
         </div>
@@ -1850,7 +1939,7 @@
       const category = document.getElementById('newTaskCategory').value;
       const assignedTo = document.getElementById('newTaskAssignee').value;
       const recurring = document.getElementById('newTaskRecurring').checked;
-      const frequency = !recurring ? 'once' : (category === 'cleaning' ? 'weekly' : 'daily');
+      const frequency = !recurring ? 'once' : 'daily';
       const days = Array.from(document.querySelectorAll('.new-task-day:checked')).map(el => el.value);
       const task = { id: uid(), title, category, assignedTo, recurring, frequency, createdBy: state.currentUser, createdAt: todayStr() };
       if(days.length && days.length < 7) task.days = days;
@@ -1871,7 +1960,7 @@
       const msgEl = document.getElementById('myTaskMsg');
       const category = document.getElementById('myTaskCategory').value;
       const recurring = document.getElementById('myTaskRecurring').checked;
-      const frequency = !recurring ? 'once' : (category === 'cleaning' ? 'weekly' : 'daily');
+      const frequency = !recurring ? 'once' : 'daily';
       const manager = isManagerUser(state.currentUser);
       const assignees = manager
         ? Array.from(document.querySelectorAll('.my-assign-person:checked')).map(el => el.value)
