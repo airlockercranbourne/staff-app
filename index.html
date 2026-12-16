@@ -445,6 +445,21 @@
     .pin-row input{width:100%; height:56px;}
     .pin-row .primary-btn{width:100%; padding:15px; font-size:16px;}
   }
+  .more-btn{padding:10px 16px; font-size:13.5px; font-weight:600; color:var(--chalk-dim); background:transparent; border-radius:8px 8px 0 0; white-space:nowrap; margin-left:auto;}
+  .more-btn.open{color:var(--signal);}
+  .tabs-more{padding-top:6px !important; background:#f8faff !important;}
+  .tab-help{background:#eef3ff; border:1px solid #d6e2ff; color:#27407a; border-radius:10px; padding:9px 12px; font-size:13.5px; margin:0 0 14px;}
+  .welcome{background:#fff; border:2px solid #bcd0ff; border-radius:14px; padding:16px 18px; margin-bottom:16px; box-shadow:var(--shadow);}
+  .welcome-title{font-weight:800; font-size:17px; margin-bottom:8px;}
+  .welcome ol{margin:0 0 8px; padding-left:20px; font-size:14.5px; line-height:1.5;}
+  .welcome p{font-size:13.5px; color:var(--chalk-dim); margin:0 0 12px;}
+  @media(max-width:640px){
+    .tabs{padding:6px 8px 0 !important; gap:2px !important; overflow-x:visible !important;}
+    .tabs .tab, .more-btn{flex:1 1 0; min-width:0; padding:10px 4px !important; font-size:12.5px !important; white-space:normal !important; text-align:center; line-height:1.15;}
+    .more-btn{margin-left:0;}
+    .tabs-more{flex-wrap:wrap; padding-bottom:6px !important;}
+    .tabs-more .tab{flex:1 1 30%; border-radius:8px !important;}
+  }
   .nm-badge{display:inline-block; min-width:18px; padding:1px 6px; border-radius:10px; background:#ff4d6d; color:#fff; font-size:11px; margin-left:4px;}
   .nm-alert{background:var(--grad); border-radius:12px; padding:14px 16px; margin-bottom:18px; color:#fff;}
   .nm-alert-title{font-family:'Inter',sans-serif; font-weight:800; margin-bottom:6px;}
@@ -740,8 +755,6 @@
     dt('pm', 'Message 5 members after class', 'daily'),
     dt('am', 'Message all trials after class', 'daily'),
     dt('pm', 'Message all trials after class', 'daily'),
-    dt('am', 'Cleaning completed for this shift (see Cleaning tab)', 'daily'),
-    dt('pm', 'Cleaning completed for this shift (see Cleaning tab)', 'daily'),
     // ON SHIFT
     dt('ongoing', 'Greet members and make sure everyone is checked in', 'daily'),
     dt('ongoing', 'Re-rack weights and tidy the floor between classes', 'daily'),
@@ -1027,7 +1040,7 @@
           <div style="margin-top:10px; text-align:right;">
             <button class="link-btn" id="addPersonBtn">Manage team (managers only)</button>
           </div>
-          <div style="margin-top:18px; padding-top:14px; border-top:1px solid var(--track);">
+          <div style="display:none;">
             ${!state.showResetConfirm ? `
               <button class="link-btn" id="showResetBtn" style="color:var(--chalk-dim);">Locked out entirely? Reset team &amp; start over</button>
             ` : `
@@ -1301,19 +1314,24 @@
       </div>
       ${state.previewMode ? `<div class="preview-banner">You're previewing with sample tasks — nothing here is saved to a real profile. <button class="link-btn" id="previewSetupBtn">Set up your team →</button></div>` : ''}
       <div class="tabs">
-        <button class="tab ${state.view==='duties'?'active':''}" data-view="duties">Shift Tasks</button>
-        <button class="tab ${state.view==='mytasks'?'active':''}" data-view="mytasks">My Day</button>
-        <button class="tab ${state.view==='cleaning'?'active':''}" data-view="cleaning">Cleaning</button>
-        <button class="tab ${state.view==='newmembers'?'active':''}" data-view="newmembers">New Members${unseenNewMembers().length ? ` <span class="nm-badge">${unseenNewMembers().length}</span>` : ''}</button>
-        <button class="tab ${state.view==='red'?'active':''}" data-view="red">Red Members${state.red && state.red.members ? ` <span class="nm-badge">${state.red.members.length}</span>` : ''}</button>
-        <button class="tab ${state.view==='messages'?'active':''}" data-view="messages">Messages</button>
-        <button class="tab ${state.view==='hours'?'active':''}" data-view="hours">Hours</button>
-        <button class="tab ${state.view==='availability'?'active':''}" data-view="availability">Availability</button>
-        <button class="tab ${state.view==='stock'?'active':''}" data-view="stock">Stock</button>
+        ${tabBtn('mytasks','My Day')}
+        ${tabBtn('duties','Shift Tasks')}
+        ${tabBtn('cleaning','Cleaning')}
+        ${tabBtn('messages','Messages')}
+        <button class="more-btn ${moreOpen() ? 'open' : ''}" id="moreBtn">More${moreBadge() ? ` <span class="nm-badge">${moreBadge()}</span>` : ''} ${moreOpen() ? '▴' : '▾'}</button>
       </div>
+      ${moreOpen() ? `<div class="tabs tabs-more">
+        ${tabBtn('newmembers','New Members', unseenNewMembers().length)}
+        ${tabBtn('red','Red Members', state.red && state.red.members ? state.red.members.length : 0)}
+        ${tabBtn('hours','Hours')}
+        ${tabBtn('availability','Availability')}
+        ${tabBtn('stock','Stock')}
+      </div>` : ''}
       <div class="content">
+        ${renderWelcome()}
         ${!state.previewMode ? renderPriority() : ''}
         ${!state.previewMode && state.view!=='newmembers' ? renderNewMemberAlert() : ''}
+        ${renderTabHelp()}
         ${state.view==='duties' ? renderTaskBoard('duties') : ''}
         ${state.view==='mytasks' ? renderTaskBoard('mine') : ''}
         ${state.view==='cleaning' ? renderTaskBoard('cleaning') : ''}
@@ -1353,6 +1371,7 @@
     if(state.view === 'messages') attachMessageHandlers();
     attachNewMemberHandlers();
     attachNoteHandlers();
+    attachTabExtras();
     if(state.view === 'red') attachRedHandlers();
     attachPriorityHandlers();
     if(state.view === 'hours') attachHoursHandlers();
@@ -1432,6 +1451,41 @@
         state.redOpen = null; render();
       }catch(e){ b.disabled = false; b.textContent = 'Save note'; msg.textContent = "Couldn't save, check your connection and try again."; }
     });
+  }
+
+
+  // ---------------- TABS, HELP LINES, WELCOME ----------------
+  const MORE_VIEWS = ['newmembers','red','hours','availability','stock'];
+  function tabBtn(v, label, badge){ return `<button class="tab ${state.view===v?'active':''}" data-view="${v}">${label}${badge ? ` <span class="nm-badge">${badge}</span>` : ''}</button>`; }
+  function moreOpen(){ return !!state.showMore || MORE_VIEWS.includes(state.view); }
+  function moreBadge(){ return unseenNewMembers().length; }
+  const TAB_HELP = {
+    mytasks: 'Your day in order. Tick each block as you finish it. Couldn’t finish one? Tap “Add note / hand over”.',
+    duties: 'Shared jobs for whoever is on. AM = morning shift, PM = afternoon shift, On Shift = keep doing these the whole shift.',
+    messages: 'Team notes and handovers. The app also posts here when someone logs a contact, a note or a new member.',
+    availability: 'Mark which days you can work next month.',
+    stock: 'Something running low? Add it here so a manager can order it.'
+  };
+  function welcomeKey(){ return 'altstaff_welcomed_' + (state.currentUser || ''); }
+  function renderWelcome(){
+    if(!state.currentUser || state.previewMode || lsGet(welcomeKey())) return '';
+    return `<div class="welcome">
+      <div class="welcome-title">👋 Welcome, ${esc(state.currentUser)}! Here's how it works</div>
+      <ol>
+        <li><b>My Day</b> shows what to do today, in order. Tick each one as you go.</li>
+        <li>Couldn't finish something? Tap <b>Add note / hand over</b> under it.</li>
+        <li>End of shift: tick the <b>Cleaning</b> checklist, then tap <b>Switch</b> to sign out.</li>
+      </ol>
+      <p>Red pop-ups are priority jobs for you. Everything else (new members, red members, hours, stock) is under <b>More</b>.</p>
+      <button class="primary-btn" id="welcomeOk">Got it</button>
+    </div>`;
+  }
+  function renderTabHelp(){ return TAB_HELP[state.view] ? `<p class="tab-help">ℹ️ ${esc(TAB_HELP[state.view])}</p>` : ''; }
+  function attachTabExtras(){
+    const mb = document.getElementById('moreBtn');
+    if(mb) mb.onclick = () => { state.showMore = !moreOpen(); if(!state.showMore && MORE_VIEWS.includes(state.view)) state.view = 'mytasks'; render(); };
+    const w = document.getElementById('welcomeOk');
+    if(w) w.onclick = () => { lsSet(welcomeKey(), '1'); render(); };
   }
 
 
