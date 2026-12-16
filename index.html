@@ -425,7 +425,14 @@
   .clean-list .task-row{padding:10px 12px; margin-bottom:6px;}
   .clean-list .task-meta:empty{display:none;}
   .clean-quote{margin:18px 0 6px; font-style:italic; color:var(--chalk-dim); text-align:center;}
-  .sched-time{font-size:12.5px; font-weight:700; color:var(--signal); text-transform:uppercase; letter-spacing:.03em; margin-bottom:2px;}
+  .sched-time{display:inline-block; font-size:13.5px; font-weight:800; color:#fff; background:var(--grad-soft); border-radius:7px; padding:3px 9px; margin-bottom:6px;}
+  .tnote{font-size:13px; margin-top:6px; background:#fff8e6; border:1px solid #f6e2b3; color:#7a5300; border-radius:8px; padding:6px 9px;}
+  .tnote-hand{color:#1d4ed8; font-weight:700;}
+  .tnote-link{background:none; color:var(--chalk-dim); font-size:12.5px; padding:6px 0 0; text-decoration:underline;}
+  .tnote-form{margin-top:8px;}
+  .tnote-form textarea{width:100%; margin-bottom:6px;}
+  .tnote-row{display:flex; gap:6px; flex-wrap:wrap;}
+  .tnote-row select{flex:1; min-width:150px;}
   .nm-badge{display:inline-block; min-width:18px; padding:1px 6px; border-radius:10px; background:#ff4d6d; color:#fff; font-size:11px; margin-left:4px;}
   .nm-alert{background:var(--grad); border-radius:12px; padding:14px 16px; margin-bottom:18px; color:#fff;}
   .nm-alert-title{font-family:'Inter',sans-serif; font-weight:800; margin-bottom:6px;}
@@ -1182,6 +1189,8 @@
     const person = state.roster.find(r => r.name === state.loginSelected);
     if(person && person.pin === state.pinInput.trim()){
       state.currentUser = person.name;
+      state.view = state.tasks.some(t => t.category === 'schedule' && t.assignedTo === person.name && !t.isHeader && (t.days || []).indexOf(MON_DOW_NAMES[todayDowMonIndex()]) > -1) ? 'mytasks' : 'duties';
+      state.schedFor = null; state.schedDow = undefined;
       state.loginError = '';
       state.loginSelected = null;
       state.pinInput = '';
@@ -1327,6 +1336,7 @@
     if(state.view === 'cleaning') attachTaskBoardHandlers('cleaning');
     if(state.view === 'messages') attachMessageHandlers();
     attachNewMemberHandlers();
+    attachNoteHandlers();
     if(state.view === 'red') attachRedHandlers();
     attachPriorityHandlers();
     if(state.view === 'hours') attachHoursHandlers();
@@ -1744,6 +1754,47 @@
   }
 
 
+  function notesFor(t, dateStr){ return (t.notes || []).filter(n => n.date === (dateStr || todayStr())); }
+  function renderNotes(t, dateStr, canAdd){
+    const list = notesFor(t, dateStr);
+    const open = state.noteOpen === t.id;
+    let h = list.map(n => `<div class="tnote">📝 <b>${esc(n.by)}</b>${n.at ? ' · ' + esc(n.at) : ''}: ${esc(n.text || '')}${n.handedTo ? ` <span class="tnote-hand">→ handed to ${esc(n.handedTo)}</span>` : ''}</div>`).join('');
+    if(canAdd){
+      h += open ? `
+        <div class="tnote-form">
+          <textarea id="noteText" rows="2" placeholder="Note, e.g. didn't get to this because a trial ran over"></textarea>
+          <div class="tnote-row">
+            <select id="noteHand"><option value="">Keep it with me</option>${state.roster.filter(r => r.name !== state.currentUser).map(r => `<option value="${esc(r.name)}">Hand over to ${esc(r.name)}</option>`).join('')}</select>
+            <button class="primary-btn" data-note-save="${t.id}">Save</button>
+            <button class="ghost-btn" data-note-open="">Cancel</button>
+          </div>
+          <div class="error-text" id="noteMsg"></div>
+        </div>` : `<button class="tnote-link" data-note-open="${t.id}">💬 Add note / hand over</button>`;
+    }
+    return h;
+  }
+  function attachNoteHandlers(){
+    document.querySelectorAll('[data-note-open]').forEach(b => b.onclick = () => { state.noteOpen = b.dataset.noteOpen || null; render(); const ta = document.getElementById('noteText'); if(ta) ta.focus(); });
+    document.querySelectorAll('[data-note-save]').forEach(b => b.onclick = async () => {
+      const task = state.tasks.find(t => t.id === b.dataset.noteSave);
+      const text = document.getElementById('noteText').value.trim();
+      const handedTo = document.getElementById('noteHand').value;
+      if(!text && !handedTo){ document.getElementById('noteMsg').textContent = 'Write a note or pick someone to hand it to.'; return; }
+      const label = (task.time ? task.time + ' · ' : '') + task.title;
+      b.disabled = true; b.textContent = 'Saving…';
+      task.notes = (task.notes || []).concat([{ id: uid(), date: todayStr(), at: nowTime(), by: state.currentUser, text, handedTo }]);
+      const ok = await saveKey('tasks', state.tasks);
+      if(!ok){ b.disabled = false; b.textContent = 'Save'; document.getElementById('noteMsg').textContent = "Couldn't save, check your connection and try again."; return; }
+      if(handedTo){
+        state.priority = (state.priority || []).concat([{ id: uid(), title: 'Handed over: ' + task.title, note: (task.time ? task.time + '. ' : '') + (text || ''), assignedTo: handedTo, by: state.currentUser, createdAt: Date.now() }]);
+        await saveKey('priority', state.priority);
+      }
+      state.messages.push({ id: uid(), from: 'system', text: `${state.currentUser} noted "${label}"${text ? ': ' + text : ''}${handedTo ? ' (handed to ' + handedTo + ')' : ''}`, timestamp: Date.now(), display: nowTime() });
+      saveKey('messages', state.messages);
+      state.noteOpen = null; render();
+    });
+  }
+
   function renderCleaningGroups(list, manager){
     const order = [];
     list.forEach(t => { const g = t.group || 'Other'; if(order.indexOf(g) < 0) order.push(g); });
@@ -1790,6 +1841,7 @@
               <div class="sched-time">${esc(t.time || '')}</div>
               <div class="task-title ${d?'done':''}">${esc(t.title)}</div>
               ${d ? `<div class="task-meta"><span class="tag done-by">Done by ${esc(d.completedBy)} · ${esc(d.completedAt)}</span></div>` : ''}
+              ${renderNotes(t, isToday ? null : selectedSchedDate(dow), canTick)}
             </div>
             ${manager ? `<button class="task-del" data-delete-task="${t.id}" title="Remove block">✕</button>` : ''}
           </div>`;
@@ -1809,6 +1861,7 @@
       <div style="height:18px;"></div>
     `;
   }
+  function selectedSchedDate(dow){ const base = mondayOf(new Date()); base.setDate(base.getDate() + dow); return base.toDateString(); }
   function attachMyDayHandlers(){
     document.querySelectorAll('[data-sched-who]').forEach(b => b.onclick = () => { state.schedFor = b.dataset.schedWho; render(); });
     document.querySelectorAll('[data-sched-dow]').forEach(b => b.onclick = () => { state.schedDow = Number(b.dataset.schedDow); render(); });
@@ -1906,6 +1959,7 @@
             ${task.frequency === 'weekly' ? '<span class="tag">Weekly</span>' : (task.days && task.days.length ? `<span class="tag task-days">${task.days.join(',')==='Mon,Tue,Wed,Thu,Fri' ? 'Weekdays' : esc(task.days.join(', '))}</span>` : (task.recurring ? '<span class="tag">Daily</span>' : ''))}
             ${doneRecord ? `<span class="tag done-by">Done by ${esc(doneRecord.completedBy)} · ${esc(doneRecord.completedAt)}</span>` : ''}
           </div>
+          ${task.category !== 'cleaning' ? renderNotes(task, viewDateStr, editable && !state.previewMode) : ''}
         </div>
         ${canDelete ? `<button class="task-del" data-delete-task="${task.id}" title="Remove task">✕</button>` : ''}
       </div>
