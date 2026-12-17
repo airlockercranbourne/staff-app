@@ -412,6 +412,14 @@
   .pr-note{font-size:13.5px; margin-top:3px; white-space:pre-wrap;}
   .pr-from{font-size:12px; opacity:.8; margin-top:3px;}
   .pr-done{background:#fff; color:#e11d2e; font-weight:700; border-radius:8px; padding:9px 12px; white-space:nowrap;}
+  .pr-update{background:rgba(255,255,255,.18); color:#fff; font-weight:700; border-radius:8px; padding:9px 12px; border:1px solid rgba(255,255,255,.45);}
+  .pr-btns{display:flex; gap:8px; justify-content:flex-end; margin-top:6px; flex-wrap:wrap;}
+  .pr-reply{width:100%; margin-top:8px; background:#fff !important; color:#0f172a !important; border-radius:8px;}
+  .pr-replies{margin-top:6px; font-size:13px; background:rgba(0,0,0,.18); border-radius:8px; padding:6px 9px;}
+  .pr-replies div{margin:2px 0;}
+  .pr-replies.light{background:#fff8e6; color:#7a5300; border:1px solid #f6e2b3;}
+  .tab-link{display:inline-flex; align-items:center; padding:10px 16px; font-size:13.5px; font-weight:700; color:var(--signal); text-decoration:none; white-space:nowrap; border-radius:8px 8px 0 0;}
+  @media(max-width:640px){ .tabs-more .tab-link{flex:1 1 30%; justify-content:center; padding:10px 4px; font-size:12.5px; text-align:center;} }
   .pr-mgr{background:var(--panel); border:1px solid var(--track); border-radius:12px; padding:12px 14px; margin-bottom:16px;}
   .pr-mgr-top{display:flex; justify-content:space-between; align-items:center; gap:10px; font-size:14px;}
   .pr-list{margin-top:12px; border-top:1px solid var(--track); padding-top:8px;}
@@ -665,6 +673,7 @@
       store.base[k] = clone(vals[k]);
     });
     state.codes = res.codes || [];
+    state.links = res.links || {};
     state.docs = res.docs || [];
     return vals;
   }
@@ -1326,6 +1335,7 @@
         ${tabBtn('hours','Hours')}
         ${tabBtn('availability','Availability')}
         ${tabBtn('stock','Stock')}
+        ${state.links && state.links.attendance ? `<a class="tab-link" href="${esc(state.links.attendance)}" target="_blank" rel="noopener">📊 Attendance Tracker ↗</a>` : ''}
       </div>` : ''}
       <div class="content">
         ${renderWelcome()}
@@ -1397,7 +1407,7 @@
     const list = [...r.members].sort((a,b) => Number(b.daysAway||0) - Number(a.daysAway||0));
     return `
       <h2 class="section-title">Red Members</h2>
-      <p class="handbook-intro">Members away 7+ days, straight from the attendance tracker${r.asOf ? ` (updated ${esc(r.asOf)})` : ''}. Reach out, then log what you did so everyone can see it.<br><b>Keep it gentle:</b> no "we haven't seen you in a while". Life gets busy.</p>
+      <p class="handbook-intro">Members away 7+ days, straight from the attendance tracker${r.asOf ? ` (updated ${esc(r.asOf)})` : ''}. Reach out, then log what you did so everyone can see it.${state.links && state.links.attendance ? ` <a href="${esc(state.links.attendance)}" target="_blank" rel="noopener">Open the full attendance tracker ↗</a>` : ''}<br><b>Keep it gentle:</b> no "we haven't seen you in a while". Life gets busy.</p>
       <div style="margin-bottom:12px;"><button class="ghost-btn" id="redRefresh">↻ Refresh list</button></div>
       ${list.length ? list.map(m => {
         const tel = telHref(m.mobile);
@@ -1493,6 +1503,11 @@
   function myOpenPriority(){
     return (state.priority || []).filter(p => !p.doneBy && (p.assignedTo === 'anyone' || p.assignedTo === state.currentUser));
   }
+  function prReplies(p, light){
+    const r = p.replies || [];
+    if(!r.length) return '';
+    return `<div class="pr-replies ${light ? 'light' : ''}">${r.map(x => `<div>💬 <b>${esc(x.by)}</b> ${esc(x.at || '')}: ${esc(x.text)}</div>`).join('')}</div>`;
+  }
   function renderPriority(){
     const manager = isManagerUser(state.currentUser);
     const mine = myOpenPriority();
@@ -1505,15 +1520,18 @@
         ${mine.map(p => `<div class="pr-row">
           <div style="flex:1; min-width:0;"><div class="pr-name">${esc(p.title)}</div>
           ${p.note ? `<div class="pr-note">${esc(p.note)}</div>` : ''}
-          <div class="pr-from">From ${esc(p.by)}${p.assignedTo==='anyone' ? ' · for anyone on shift' : ''}</div></div>
-          <button class="pr-done" data-pr-done="${p.id}">Done ✓</button>
+          <div class="pr-from">From ${esc(p.by)}${p.assignedTo==='anyone' ? ' · for anyone on shift' : ''}</div>
+          ${prReplies(p)}
+          <textarea class="pr-reply" id="prReply-${p.id}" rows="2" placeholder="Report back (optional), e.g. Called her, she's pausing until Jan"></textarea>
+          <div class="pr-btns"><button class="pr-update" data-pr-reply="${p.id}">Send update</button><button class="pr-done" data-pr-done="${p.id}">Done ✓</button></div>
+          </div>
         </div>`).join('')}
       </div>`;
     }
     if(manager){
       html += `<div class="pr-mgr">
         <div class="pr-mgr-top"><span><b>Priority actions</b> · ${allOpen.length} open</span>
-        <button class="ghost-btn" id="prToggle">${state.showPriorityForm ? 'Close' : '+ Add priority'}</button></div>
+        <button class="ghost-btn" id="prToggle">${state.showPriorityForm ? 'Close' : (allOpen.length || recentDone.length ? 'View / + Add' : '+ Add priority')}</button></div>
         ${state.showPriorityForm ? `
           <div style="margin-top:12px;">
             <input type="text" id="prTitle" placeholder="What needs doing? e.g. Call Jess about her membership" style="width:100%; margin-bottom:8px;">
@@ -1528,21 +1546,34 @@
             <div class="error-text" id="prMsg"></div>
           </div>` : ''}
         ${state.showPriorityForm && (allOpen.length || recentDone.length) ? `<div class="pr-list">
-          ${allOpen.map(p => `<div class="pr-item"><span>⏳ ${esc(p.title)} <span class="pr-from">· ${p.assignedTo==='anyone'?'Anyone':esc(p.assignedTo)}</span></span><button class="task-del" data-pr-del="${p.id}" title="Remove">✕</button></div>`).join('')}
-          ${recentDone.map(p => `<div class="pr-item done"><span>✅ ${esc(p.title)} <span class="pr-from">· done by ${esc(p.doneBy)} ${esc(p.doneDisplay||'')}</span></span><button class="task-del" data-pr-del="${p.id}" title="Remove">✕</button></div>`).join('')}
+          ${allOpen.map(p => `<div class="pr-item"><div style="flex:1; min-width:0;">⏳ ${esc(p.title)} <span class="pr-from">· ${p.assignedTo==='anyone'?'Anyone':esc(p.assignedTo)}</span>${prReplies(p, true)}</div><button class="task-del" data-pr-del="${p.id}" title="Remove">✕</button></div>`).join('')}
+          ${recentDone.map(p => `<div class="pr-item done"><div style="flex:1; min-width:0;">✅ ${esc(p.title)} <span class="pr-from">· done by ${esc(p.doneBy)} ${esc(p.doneDisplay||'')}</span>${prReplies(p, true)}</div><button class="task-del" data-pr-del="${p.id}" title="Remove">✕</button></div>`).join('')}
         </div>` : ''}
       </div>`;
     }
     return html;
   }
   function attachPriorityHandlers(){
-    document.querySelectorAll('[data-pr-done]').forEach(b => b.onclick = async () => {
-      const p = state.priority.find(x => x.id === b.dataset.prDone);
-      if(!p) return;
-      state.priority = state.priority.map(x => x.id === p.id ? Object.assign({}, x, { doneBy: state.currentUser, doneAt: Date.now(), doneDisplay: nowTime() }) : x);
+    const replyText = id => { const el = document.getElementById('prReply-' + id); return el ? el.value.trim() : ''; };
+    const withReply = (x, text) => text ? (x.replies || []).concat([{ by: state.currentUser, at: nowTime(), date: todayStr(), text }]) : (x.replies || []);
+    document.querySelectorAll('[data-pr-reply]').forEach(b => b.onclick = async () => {
+      const id = b.dataset.prReply, text = replyText(id);
+      const p = state.priority.find(x => x.id === id);
+      if(!p || !text){ const el = document.getElementById('prReply-' + id); if(el){ el.focus(); el.placeholder = 'Type your update first'; } return; }
+      state.priority = state.priority.map(x => x.id === id ? Object.assign({}, x, { replies: withReply(x, text) }) : x);
       render();
       await saveKey('priority', state.priority);
-      state.messages.push({ id: uid(), from: 'system', text: `${state.currentUser} completed priority: ${p.title}`, timestamp: Date.now(), display: nowTime() });
+      state.messages.push({ id: uid(), from: 'system', text: `${state.currentUser} update on "${p.title}": ${text}`, timestamp: Date.now(), display: nowTime() });
+      saveKey('messages', state.messages);
+    });
+    document.querySelectorAll('[data-pr-done]').forEach(b => b.onclick = async () => {
+      const id = b.dataset.prDone, text = replyText(id);
+      const p = state.priority.find(x => x.id === id);
+      if(!p) return;
+      state.priority = state.priority.map(x => x.id === id ? Object.assign({}, x, { replies: withReply(x, text), doneBy: state.currentUser, doneAt: Date.now(), doneDisplay: nowTime() }) : x);
+      render();
+      await saveKey('priority', state.priority);
+      state.messages.push({ id: uid(), from: 'system', text: `${state.currentUser} completed priority: ${p.title}${text ? ' (' + text + ')' : ''}`, timestamp: Date.now(), display: nowTime() });
       saveKey('messages', state.messages);
     });
     const tog = document.getElementById('prToggle');
